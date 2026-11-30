@@ -1,6 +1,12 @@
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+ROOT_DIR = Path(__file__).resolve().parent.parent
+if str(ROOT_DIR) not in sys.path:
+    sys.path.insert(0, str(ROOT_DIR))
 
-from hwpconv.web import ConverterHandler as handler  # noqa: E402,F401
+from hwpconv.web import ConverterHandler
+
+
+class handler(ConverterHandler):
+    pass
