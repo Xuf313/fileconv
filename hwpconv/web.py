@@ -17,7 +17,7 @@ from . import OUTPUT_ALIASES, OUTPUT_FORMATS, HwpError, convert, detect_kind, ou
 from .netguard import BlockedAddress, hosted, open_url
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
-SOURCE_URL = "https://github.com/Xuf313/hwpconv"
+SOURCE_URL = "https://github.com/Xuf313/fileconv"
 LOCAL_MAX_BYTES = 200 * 1024 * 1024
 HOSTED_MAX_BYTES = 4 * 1024 * 1024 + 300 * 1024
 MAX_PAGE_WIDTH = 1600
