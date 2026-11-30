@@ -92,9 +92,15 @@ def fc_match(pattern):
     return path if path.lower().endswith((".ttf", ".otf")) and Path(path).exists() else None
 
 
+BUNDLED_FONTS = Path(__file__).resolve().parent / "fonts"
+
+
 def find_korean_font(regular_override=None, bold_override=None):
     if regular_override:
         return regular_override, bold_override or regular_override
+    bundled_regular, bundled_bold = BUNDLED_FONTS / "NanumGothic.ttf", BUNDLED_FONTS / "NanumGothicBold.ttf"
+    if bundled_regular.exists():
+        return str(bundled_regular), str(bundled_bold if bundled_bold.exists() else bundled_regular)
     for regular_pattern, bold_pattern in FONT_CANDIDATES:
         regular = fc_match(regular_pattern)
         family_key = regular_pattern.replace(" ", "").lower()[:6]

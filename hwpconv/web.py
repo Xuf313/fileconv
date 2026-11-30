@@ -1,4 +1,5 @@
 import argparse
+import base64
 import errno
 import hashlib
 import json
@@ -6,7 +7,6 @@ import re
 import tempfile
 import threading
 import urllib.parse
-import urllib.request
 import webbrowser
 from collections import OrderedDict
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -14,13 +14,17 @@ from pathlib import Path
 from urllib.parse import parse_qs, quote, urlparse
 
 from . import OUTPUT_ALIASES, OUTPUT_FORMATS, HwpError, convert, detect_kind, output_extension, render_pdf
+from .netguard import BlockedAddress, hosted, open_url
 
 STATIC_DIR = Path(__file__).resolve().parent / "static"
-MAX_UPLOAD_BYTES = 200 * 1024 * 1024
+SOURCE_URL = "https://github.com/Xuf313/hwpconv"
+LOCAL_MAX_BYTES = 200 * 1024 * 1024
+HOSTED_MAX_BYTES = 4 * 1024 * 1024 + 300 * 1024
 MAX_PAGE_WIDTH = 1600
-CACHED_DOCUMENTS = 24
+DRAIN_LIMIT_BYTES = 300 * 1024 * 1024
+MAX_PAGES_PER_REQUEST = 4
+CACHED_DOCUMENTS = 12
 GENERIC_FAILURE = "This document couldn't be converted. It may be damaged or use features that aren't supported."
-USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Safari/605.1.15"
 CONTENT_TYPES = {
     "pdf": "application/pdf",
     "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
@@ -36,7 +40,15 @@ CONTENT_TYPES = {
 }
 
 
-class PageCache:
+def max_bytes():
+    return HOSTED_MAX_BYTES if hosted() else LOCAL_MAX_BYTES
+
+
+def size_label(limit):
+    return f"{limit / 1024 / 1024:.1f} MB".replace(".0 MB", " MB")
+
+
+class PdfCache:
     def __init__(self, capacity):
         self.capacity = capacity
         self.entries = OrderedDict()
@@ -57,31 +69,30 @@ class PageCache:
                 self.entries.popitem(last=False)
 
 
-page_cache = PageCache(CACHED_DOCUMENTS)
+pdf_cache = PdfCache(CACHED_DOCUMENTS)
 
 
-def page_count(pdf_bytes):
+def render_pages(pdf_bytes, first, count, width):
     import pymupdf
 
     with pymupdf.open(stream=pdf_bytes, filetype="pdf") as pdf:
-        return pdf.page_count
-
-
-def render_page(pdf_bytes, page_number, width):
-    import pymupdf
-
-    with pymupdf.open(stream=pdf_bytes, filetype="pdf") as pdf:
-        page = pdf[max(0, min(page_number, pdf.page_count - 1))]
-        zoom = width / page.rect.width
-        return page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False).tobytes("png")
+        total = pdf.page_count
+        images = []
+        for number in range(first, min(first + count, total)):
+            page = pdf[number]
+            zoom = width / page.rect.width
+            pixmap = page.get_pixmap(matrix=pymupdf.Matrix(zoom, zoom), alpha=False)
+            images.append("data:image/jpeg;base64," + base64.b64encode(pixmap.tobytes("jpeg", jpg_quality=82)).decode("ascii"))
+    return total, images
 
 
 def fetch_web_page(url):
-    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "text/html,*/*"})
-    with urllib.request.urlopen(request, timeout=20) as response:
+    with open_url(url, timeout=20, accept="text/html,*/*") as response:
         final_url = response.geturl()
-        body = response.read(MAX_UPLOAD_BYTES)
+        body = response.read(max_bytes() + 1)
         charset = response.headers.get_content_charset()
+    if len(body) > max_bytes():
+        raise HwpError(f"That page is larger than {size_label(max_bytes())}.")
     if charset and charset.lower() not in ("utf-8", "utf8"):
         try:
             body = body.decode(charset).encode("utf-8")
@@ -90,7 +101,7 @@ def fetch_web_page(url):
     title_match = re.search(rb"<title[^>]*>(.*?)</title>", body, re.S | re.I)
     title = title_match.group(1).decode("utf-8", "replace").strip() if title_match else ""
     host = urllib.parse.urlparse(final_url).netloc or "page"
-    name = re.sub(r'[\\/:*?"<>|]+', " ", title or host).strip()[:80] or "page"
+    name = re.sub(r'[\\/:*?"<>|\s]+', " ", title or host).strip()[:80] or "page"
     return final_url, f"{name}.html", body
 
 
@@ -99,7 +110,7 @@ class ConverterHandler(BaseHTTPRequestHandler):
         pass
 
     def send_json(self, status, payload):
-        self.send_bytes(status, json.dumps(payload).encode(), "application/json")
+        self.send_bytes(status, json.dumps(payload).encode(), "application/json", {"Cache-Control": "no-store"})
 
     def send_bytes(self, status, body, content_type, extra_headers=None):
         self.send_response(status)
@@ -115,28 +126,26 @@ class ConverterHandler(BaseHTTPRequestHandler):
         if length <= 0:
             self.send_json(400, {"error": "The file is empty."})
             return None
-        if length > MAX_UPLOAD_BYTES:
-            self.send_json(413, {"error": "The file is larger than 200 MB."})
+        if length > max_bytes():
+            remaining = min(length, DRAIN_LIMIT_BYTES)
+            while remaining > 0:
+                chunk = self.rfile.read(min(remaining, 1024 * 1024))
+                if not chunk:
+                    break
+                remaining -= len(chunk)
+            self.send_json(413, {"error": f"Files larger than {size_label(max_bytes())} can't be converted here."})
             return None
         return self.rfile.read(length)
 
     def do_GET(self):
         request_url = urlparse(self.path)
-        match = re.fullmatch(r"/api/document/([0-9a-f]{40})/page/(\d+)", request_url.path)
         if request_url.path in ("/", "/index.html"):
             self.send_bytes(200, (STATIC_DIR / "index.html").read_bytes(), "text/html; charset=utf-8",
                             {"Cache-Control": "no-store"})
+        elif request_url.path == "/api/config":
+            self.send_json(200, {"hosted": hosted(), "maxBytes": max_bytes(), "sourceUrl": SOURCE_URL})
         elif request_url.path == "/api/fetch":
             self.handle_fetch(parse_qs(request_url.query))
-        elif match:
-            pdf_bytes = page_cache.get(match.group(1))
-            if pdf_bytes is None:
-                self.send_json(404, {"error": "This preview has expired. Open it again."})
-                return
-            query = parse_qs(request_url.query)
-            width = max(120, min(int(query.get("width", ["900"])[0]), MAX_PAGE_WIDTH))
-            image = render_page(pdf_bytes, int(match.group(2)), width)
-            self.send_bytes(200, image, "image/png", {"Cache-Control": "max-age=3600"})
         else:
             self.send_json(404, {"error": "Not found"})
 
@@ -147,8 +156,8 @@ class ConverterHandler(BaseHTTPRequestHandler):
         base_url = query.get("base", [None])[0]
         if request_url.path == "/api/convert":
             self.handle_convert(query, file_name, base_url)
-        elif request_url.path == "/api/document":
-            self.handle_document(file_name, base_url)
+        elif request_url.path == "/api/pages":
+            self.handle_pages(query, file_name, base_url)
         else:
             self.send_json(404, {"error": "Not found"})
 
@@ -174,6 +183,10 @@ class ConverterHandler(BaseHTTPRequestHandler):
                 self.send_json(500, {"error": GENERIC_FAILURE})
                 return
             body = result_path.read_bytes()
+        if hosted() and len(body) > HOSTED_MAX_BYTES:
+            self.send_json(413, {"error": f"The converted file is larger than {size_label(HOSTED_MAX_BYTES)}, "
+                                          "which is the limit on this website."})
+            return
         extension = result_path.suffix.lstrip(".")
         download_name = f"{Path(file_name).stem}.{extension}"
         self.send_bytes(200, body, CONTENT_TYPES.get(extension, "application/octet-stream"), {
@@ -181,12 +194,15 @@ class ConverterHandler(BaseHTTPRequestHandler):
             "X-File-Extension": extension,
         })
 
-    def handle_document(self, file_name, base_url):
+    def handle_pages(self, query, file_name, base_url):
         upload = self.read_upload()
         if upload is None:
             return
+        first = max(int(query.get("first", ["0"])[0]), 0)
+        count = max(1, min(int(query.get("count", ["1"])[0]), MAX_PAGES_PER_REQUEST))
+        width = max(120, min(int(query.get("width", ["900"])[0]), MAX_PAGE_WIDTH))
         key = hashlib.sha1(upload + file_name.encode() + (base_url or "").encode()).hexdigest()
-        pdf_bytes = page_cache.get(key)
+        pdf_bytes = pdf_cache.get(key)
         if pdf_bytes is None:
             with tempfile.TemporaryDirectory() as work_dir:
                 input_path = Path(work_dir) / ("input" + (Path(file_name).suffix or ".bin"))
@@ -201,18 +217,22 @@ class ConverterHandler(BaseHTTPRequestHandler):
                 except Exception:
                     self.send_json(500, {"error": GENERIC_FAILURE})
                     return
-            page_cache.put(key, pdf_bytes)
-        self.send_json(200, {"id": key, "pages": page_count(pdf_bytes)})
+            pdf_cache.put(key, pdf_bytes)
+        total, images = render_pages(pdf_bytes, first, count, width)
+        self.send_json(200, {"pages": total, "first": first, "images": images})
 
     def handle_fetch(self, query):
         url = (query.get("url", [""])[0] or "").strip()
         if url and "://" not in url:
             url = "https://" + url
-        if not url.lower().startswith(("http://", "https://")):
-            self.send_json(400, {"error": "Enter a web address that starts with http:// or https://."})
-            return
         try:
             final_url, name, body = fetch_web_page(url)
+        except BlockedAddress:
+            self.send_json(400, {"error": "Enter the address of a public web page, starting with http:// or https://."})
+            return
+        except HwpError as error:
+            self.send_json(413, {"error": str(error)})
+            return
         except Exception:
             self.send_json(502, {"error": "That page couldn't be opened. Check the address and your internet connection."})
             return

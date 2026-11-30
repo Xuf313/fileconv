@@ -7,6 +7,7 @@ name = "hwpconv"
 version = "0.1.0"
 description = "Convert between HWP, Word, PDF, PowerPoint, Excel, images, web pages, Markdown and text"
 requires-python = ">=3.9"
+license = { file = "LICENSE" }
 dependencies = ["olefile", "reportlab>=4", "python-docx>=1.1", "Pillow", "pymupdf", "python-pptx>=1.0", "openpyxl>=3.1", "pikepdf>=8", "markdown>=3.4"]
 
 [project.scripts]
@@ -17,4 +18,4 @@ hwpconv-app = "hwpconv.web:main"
 packages = ["hwpconv"]
 
 [tool.setuptools.package-data]
-hwpconv = ["static/*"]
+hwpconv = ["static/*", "fonts/*"]

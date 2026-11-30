@@ -2,7 +2,6 @@ import base64
 import io
 import re
 import urllib.parse
-import urllib.request
 from html import escape
 from html.parser import HTMLParser
 
@@ -20,7 +19,6 @@ SKIPPED_TAGS = {"script", "style", "noscript", "template", "svg", "head", "butto
 VOID_TAGS = {"br", "img", "hr", "meta", "link", "input", "col", "area", "base", "wbr", "source"}
 MAX_REMOTE_IMAGES = 40
 MAX_REMOTE_IMAGE_BYTES = 8 * 1024 * 1024
-USER_AGENT = "Mozilla/5.0 (compatible; hwpconv)"
 
 
 def decode_text(data):
@@ -375,11 +373,10 @@ class HtmlToDocument(HTMLParser):
 
 
 def fetch_bytes(url, limit):
-    if not url.lower().startswith(("http://", "https://")):
-        return None
+    from .netguard import open_url
+
     try:
-        request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
-        with urllib.request.urlopen(request, timeout=15) as response:
+        with open_url(url, timeout=15) as response:
             return response.read(limit + 1)[:limit]
     except Exception:
         return None

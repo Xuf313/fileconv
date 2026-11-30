@@ -488,7 +488,7 @@ dialog::backdrop { background: var(--backdrop); -webkit-backdrop-filter: blur(3p
   </main>
 
   <footer class="footer">
-    <p>Files are converted on this computer and never leave it. HWP files are saved as .hwpx, which Hancom Office opens directly. Documents with several pages save as a .zip of images.</p>
+    <p id="footer-note">Files are converted on this computer and never leave it. HWP files are saved as .hwpx, which Hancom Office opens directly. Documents with several pages save as a .zip of images.</p>
     <button class="plain-button" id="save-all" type="button" hidden>Save All</button>
   </footer>
 </div>
@@ -528,6 +528,9 @@ const SAME_EXTENSIONS = { pdf: ["pdf"], docx: ["docx"], hwpx: ["hwp", "hwpx"], p
 const ACCEPTED = new Set(["hwp", "hwpx", "docx", "pdf", "pptx", "xlsx", "jpg", "jpeg", "png", "gif", "bmp", "webp", "tif", "tiff", "html", "htm", "md", "markdown", "txt"]);
 const MAX_PARALLEL = 2;
 const THUMBNAIL_WIDTH = 360;
+const PAGE_BATCH = 3;
+let pageObserver = null;
+let siteConfig = { hosted: false, maxBytes: Infinity, sourceUrl: "" };
 const listFormat = new Intl.ListFormat("en", { style: "long", type: "conjunction" });
 
 const papers = document.getElementById("papers");
@@ -600,12 +603,14 @@ function isSameFormat(item, format) {
 function addFiles(fileCollection, baseUrl = null) {
   for (const file of Array.from(fileCollection)) {
     const extension = extensionOf(file.name);
-    const item = { file, extension, baseUrl, supported: ACCEPTED.has(extension), outputs: {}, pending: new Set(), converting: null, error: null, documents: {}, fresh: null, thumbnail: null };
+    const item = { file, extension, baseUrl, supported: ACCEPTED.has(extension), outputs: {}, pending: new Set(), converting: null, error: null, pageCounts: {}, fresh: null };
     item.element = buildElement(item);
     items.push(item);
     papers.insertBefore(item.element, addTile);
     if (!item.supported) {
       item.error = "This file type can't be converted.";
+    } else if (file.size > siteConfig.maxBytes) {
+      item.error = `Files larger than ${formatSize(siteConfig.maxBytes)} can't be converted on this website. Download the app to convert bigger files.`;
     } else {
       backgroundJobs.push({ item, type: "thumbnail" });
       requestOutput(item);
@@ -692,7 +697,7 @@ async function runConversion({ item, format }) {
     item.fresh = format;
     announce(`${stemOf(item.file.name)} is ready as ${FORMAT_NAMES[format]}.`);
   } catch (error) {
-    item.error = error instanceof TypeError ? "The converter has stopped. Start it again with hwpconv-app." : error.message;
+    item.error = error instanceof TypeError ? (siteConfig.hosted ? STOPPED_MESSAGE_HOSTED : "The converter has stopped. Start it again with hwpconv-app.") : error.message;
   } finally {
     item.pending.delete(format);
     item.converting = null;
@@ -702,30 +707,30 @@ async function runConversion({ item, format }) {
   }
 }
 
-async function loadDocument(item, version) {
-  if (item.documents[version]) return item.documents[version];
-  const promise = (async () => {
-    const body = version === "original" ? item.file : item.outputs[version].blob;
-    const name = version === "original" ? item.file.name : `${stemOf(item.file.name)}.${item.outputs[version].extension}`;
-    const params = new URLSearchParams({ name });
-    if (version === "original" && item.baseUrl) params.set("base", item.baseUrl);
-    const response = await request(`/api/document?${params}`, body);
-    return response.json();
-  })();
-  item.documents[version] = promise;
-  promise.catch(() => { delete item.documents[version]; });
-  return promise;
+function versionSource(item, version) {
+  if (version === "original") return { body: item.file, name: item.file.name, base: item.baseUrl };
+  const output = item.outputs[version];
+  return { body: output.blob, name: `${stemOf(item.file.name)}.${output.extension}`, base: null };
+}
+
+async function fetchPages(item, version, first, count, width) {
+  const { body, name, base } = versionSource(item, version);
+  const params = new URLSearchParams({ name, first, count, width });
+  if (base) params.set("base", base);
+  const response = await request(`/api/pages?${params}`, body);
+  return response.json();
 }
 
 async function runThumbnail({ item }) {
   try {
-    const { id } = await loadDocument(item, "original");
+    const { pages, images } = await fetchPages(item, "original", 0, 1, THUMBNAIL_WIDTH * 2);
+    item.pageCounts.original = pages;
     const image = item.element.querySelector(".thumbnail");
     image.onload = () => {
       image.classList.toggle("is-landscape", image.naturalWidth > image.naturalHeight);
       item.element.classList.add("has-thumbnail");
     };
-    image.src = `/api/document/${id}/page/0?width=${THUMBNAIL_WIDTH * 2}`;
+    image.src = images[0];
   } catch (error) {
     if (!Object.keys(item.outputs).length && !item.pending.size) item.error = item.error || error.message;
     render(item);
@@ -848,28 +853,54 @@ async function showVersion(version) {
   qlPages.innerHTML = SPINNER;
   qlPages.scrollTop = 0;
   try {
-    const { id, pages } = await loadDocument(item, version);
-    if (token !== preview.token) return;
-    qlMeta.textContent += pages === 1 ? ", 1 page" : `, ${pages} pages`;
     const width = Math.min(1600, Math.round(Math.min(qlPages.clientWidth, 760) * (window.devicePixelRatio || 1)));
-    qlPages.replaceChildren(...Array.from({ length: pages }, (_, index) => {
+    const firstBatch = await fetchPages(item, version, 0, PAGE_BATCH, width);
+    if (token !== preview.token) return;
+    const pages = firstBatch.pages;
+    item.pageCounts[version] = pages;
+    qlMeta.textContent += pages === 1 ? ", 1 page" : `, ${pages} pages`;
+    const figures = Array.from({ length: pages }, (_, index) => {
       const figure = document.createElement("figure");
       figure.className = "ql-page";
+      figure.dataset.index = index;
       const image = document.createElement("img");
-      image.loading = index < 2 ? "eager" : "lazy";
       image.alt = `Page ${index + 1}`;
-      image.src = `/api/document/${id}/page/${index}?width=${width}`;
+      image.style.aspectRatio = "1 / 1.414";
       const caption = document.createElement("figcaption");
       caption.textContent = `${index + 1} of ${pages}`;
       figure.append(image, caption);
       return figure;
-    }));
+    });
+    qlPages.replaceChildren(...figures);
+    const fill = (first, images) => images.forEach((source, offset) => {
+      const image = figures[first + offset]?.querySelector("img");
+      if (!image) return;
+      image.onload = () => { image.style.aspectRatio = ""; };
+      image.src = source;
+      figures[first + offset].dataset.loaded = "true";
+    });
+    fill(0, firstBatch.images);
+    const requested = new Set([0]);
+    pageObserver?.disconnect();
+    pageObserver = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const index = Number(entry.target.dataset.index);
+        const batchStart = Math.floor(index / PAGE_BATCH) * PAGE_BATCH;
+        if (requested.has(batchStart) || entry.target.dataset.loaded) continue;
+        requested.add(batchStart);
+        fetchPages(item, version, batchStart, PAGE_BATCH, width)
+          .then((batch) => { if (token === preview.token) fill(batchStart, batch.images); })
+          .catch(() => requested.delete(batchStart));
+      }
+    }, { root: qlPages, rootMargin: "600px 0px" });
+    figures.forEach((figure) => pageObserver.observe(figure));
   } catch (error) {
     if (token !== preview.token) return;
     qlPages.innerHTML = "";
     const message = document.createElement("p");
     message.className = "ql-message is-error";
-    message.textContent = error instanceof TypeError ? "The converter has stopped. Start it again with hwpconv-app." : error.message;
+    message.textContent = error instanceof TypeError ? (siteConfig.hosted ? STOPPED_MESSAGE_HOSTED : "The converter has stopped. Start it again with hwpconv-app.") : error.message;
     qlPages.append(message);
   }
 }
@@ -890,6 +921,7 @@ qlTabs.addEventListener("keydown", (event) => {
 document.getElementById("ql-close").addEventListener("click", () => quicklook.close());
 quicklook.addEventListener("click", (event) => { if (event.target === quicklook) quicklook.close(); });
 quicklook.addEventListener("close", () => {
+  pageObserver?.disconnect();
   const item = preview.item;
   preview = { item: null, version: "original", token: preview.token + 1 };
   if (item && items.includes(item)) item.element.querySelector(".open").focus({ preventScroll: true });
@@ -920,7 +952,7 @@ document.getElementById("web-form").addEventListener("submit", async (event) => 
     webDialog.close();
     addFiles([file], baseUrl);
   } catch (error) {
-    webError.textContent = error instanceof TypeError ? "The converter has stopped. Start it again with hwpconv-app." : error.message;
+    webError.textContent = error instanceof TypeError ? (siteConfig.hosted ? STOPPED_MESSAGE_HOSTED : "The converter has stopped. Start it again with hwpconv-app.") : error.message;
   } finally {
     addButton.disabled = false;
   }
@@ -966,6 +998,18 @@ window.addEventListener("drop", (event) => {
 
 currentFormat = picker.value;
 updateChrome();
+const STOPPED_MESSAGE_HOSTED = "The converter couldn't be reached. Check your internet connection and try again.";
+fetch("/api/config").then((response) => response.json()).then((config) => {
+  siteConfig = config;
+  if (!config.hosted) return;
+  const note = document.getElementById("footer-note");
+  note.textContent = `Files are sent to the server only to be converted and are not kept. Up to ${formatSize(config.maxBytes)} per file. HWP files are saved as .hwpx, which Hancom Office opens directly. `;
+  const link = document.createElement("a");
+  link.href = config.sourceUrl;
+  link.textContent = "Source code (AGPL-3.0)";
+  link.style.color = "var(--tint)";
+  note.append(link);
+}).catch(() => {});
 </script>
 </body>
 </html>
