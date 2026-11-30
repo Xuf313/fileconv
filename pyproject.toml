@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hwpconv"
+version = "0.1.0"
+description = "Convert between HWP/HWPX, Word (DOCX) and PDF"
+requires-python = ">=3.9"
+dependencies = ["olefile", "reportlab>=4", "python-docx>=1.1", "Pillow", "pymupdf"]
+
+[project.scripts]
+hwpconv = "hwpconv.cli:main"
+hwpconv-app = "hwpconv.web:main"
+
+[tool.setuptools]
+packages = ["hwpconv"]
+
+[tool.setuptools.package-data]
+hwpconv = ["static/*"]
