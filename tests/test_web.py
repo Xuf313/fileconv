@@ -43,3 +43,10 @@ def test_reports_readable_error(server_address):
         post(f"{server_address}/api/convert?format=pdf&name=notes.hwp", b"plain text")
     assert caught.value.code == 422
     assert json.loads(caught.value.read())["error"] == "This isn't an HWP, Word, or PDF file."
+
+
+@pytest.mark.parametrize("sample_name", ["noori.hwp", "noori.hwpx"])
+def test_preview_is_png(server_address, sample_name):
+    response = post(f"{server_address}/api/preview?name={sample_name}", (SAMPLES / sample_name).read_bytes())
+    assert response.headers["Content-Type"] == "image/png"
+    assert response.read(8) == b"\x89PNG\r\n\x1a\n"

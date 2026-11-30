@@ -6,11 +6,18 @@ HWP output is written as `.hwpx`, Hancom's current document format, which Hancom
 
 ## Install
 
+You need Python 3.9 or later ([python.org/downloads](https://www.python.org/downloads/)).
+
+1. On GitHub, click **Code → Download ZIP**, then unzip it.
+2. Open Terminal (Mac) or Command Prompt (Windows) in the unzipped folder and run:
+
 ```bash
-pip install -e .
+python3 -m pip install .
 ```
 
-PDF output needs a Korean TrueType font (NanumGothic, Malgun Gothic, …). On Debian/Ubuntu: `apt install fonts-nanum`. Or pass `--font path/to/font.ttf`.
+On Windows, use `py -m pip install .` instead.
+
+PDF output needs a Korean font. Windows (Malgun Gothic) and Mac (AppleGothic) already have one. On Linux: `apt install fonts-nanum`. Or pass `--font path/to/font.ttf`.
 
 ## App
 
@@ -18,7 +25,9 @@ PDF output needs a Korean TrueType font (NanumGothic, Malgun Gothic, …). On De
 hwpconv-app
 ```
 
-Opens the converter in your browser: drop files in, pick PDF, Word, or HWP, and download. Switching the format adds another download to each file. Everything runs on your computer at `127.0.0.1`; nothing is uploaded anywhere. Use `--port` to change the port and `--no-browser` to skip opening a tab.
+Opens the converter in your browser. Drop files in, pick PDF, Word, or HWP, and click the red seal on a page to save it. Switching the format stamps another seal on each page. Everything runs on your computer at `127.0.0.1`; nothing is uploaded anywhere. Press Ctrl+C in the terminal to quit. Use `--port` to change the port and `--no-browser` to skip opening a tab.
+
+If `hwpconv-app` isn't found, run `python3 -m hwpconv.web` (Windows: `py -m hwpconv.web`).
 
 ## Command line
 

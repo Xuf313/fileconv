@@ -29,6 +29,9 @@ FONT_CANDIDATES = [
 FONT_FALLBACK_PATHS = [
     ("/usr/share/fonts/truetype/nanum/NanumGothic.ttf", "/usr/share/fonts/truetype/nanum/NanumGothicBold.ttf"),
     ("C:/Windows/Fonts/malgun.ttf", "C:/Windows/Fonts/malgunbd.ttf"),
+    (str(Path.home() / "Library/Fonts/NanumGothic.ttf"), str(Path.home() / "Library/Fonts/NanumGothicBold.ttf")),
+    ("/Library/Fonts/NanumGothic.ttf", "/Library/Fonts/NanumGothicBold.ttf"),
+    ("/System/Library/Fonts/Supplemental/AppleGothic.ttf", "/System/Library/Fonts/Supplemental/AppleGothic.ttf"),
     ("/Library/Fonts/AppleGothic.ttf", "/Library/Fonts/AppleGothic.ttf"),
 ]
 CELL_PADDING = 3
