@@ -163,7 +163,6 @@ def build_table(table, available_width, max_height):
     widths = table.column_widths(available_width)
     grid = [["" for _ in range(table.cols)] for _ in range(table.rows)]
     commands = [
-        ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
         ("FONTNAME", (0, 0), (-1, -1), FONT_FAMILY),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("TOPPADDING", (0, 0), (-1, -1), CELL_PADDING),
@@ -182,7 +181,16 @@ def build_table(table, available_width, max_height):
         grid[cell.row][cell.col] = build_flowables(cell.blocks, max(cell_width, 1), max_height)
         if last_col > cell.col or last_row > cell.row:
             commands.append(("SPAN", (cell.col, cell.row), (last_col, last_row)))
-    return FlowTable(grid, colWidths=widths, style=TableStyle(commands), splitInRow=1, hAlign="CENTER")
+        top, right, bottom, left = cell.edge_widths()
+        start, end = (cell.col, cell.row), (last_col, last_row)
+        for command, width, first, second in (("LINEABOVE", top, start, (last_col, cell.row)),
+                                               ("LINEBELOW", bottom, (cell.col, last_row), end),
+                                               ("LINEBEFORE", left, start, (cell.col, last_row)),
+                                               ("LINEAFTER", right, (last_col, cell.row), end)):
+            if width > 0:
+                commands.append((command, first, second, width, colors.black))
+    table_align = "CENTER" if table.align == "center" else "LEFT"
+    return FlowTable(grid, colWidths=widths, style=TableStyle(commands), splitInRow=1, hAlign=table_align)
 
 
 def build_flowables(blocks, available_width, max_height):

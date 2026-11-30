@@ -201,9 +201,18 @@ def write_xlsx(document, output_path):
                     target.font = style_for(paragraphs[0])
                 align = paragraphs[0].align if paragraphs else "left"
                 target.alignment = Alignment(horizontal={"justify": "left"}.get(align, align), vertical="center", wrap_text=True)
+                edge_top, edge_right, edge_bottom, edge_left = source.edge_widths()
+
+                def side_for(width):
+                    return Side(style="medium" if width > 0.65 else "thin", color="000000") if width > 0 else Side()
+
                 for border_row in range(top, bottom + 1):
                     for border_col in range(left, right + 1):
-                        sheet.cell(border_row, border_col).border = border
+                        sheet.cell(border_row, border_col).border = border if source.borders is None else Border(
+                            top=side_for(edge_top) if border_row == top else Side(),
+                            bottom=side_for(edge_bottom) if border_row == bottom else Side(),
+                            left=side_for(edge_left) if border_col == left else Side(),
+                            right=side_for(edge_right) if border_col == right else Side())
                 if bottom > top or right > left:
                     sheet.merge_cells(start_row=top, start_column=left, end_row=bottom, end_column=right)
                 size = target.font.sz or 11

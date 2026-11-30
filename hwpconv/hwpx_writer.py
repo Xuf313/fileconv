@@ -15,6 +15,16 @@ LANGUAGE_ATTRIBUTES = ["hangul", "latin", "hanja", "japanese", "other", "symbol"
 ALIGNMENTS = {"left": "LEFT", "right": "RIGHT", "center": "CENTER", "justify": "JUSTIFY"}
 CELL_MARGIN = 141
 TABLE_BORDER_FILL = 3
+NO_BORDER_FILL = 1
+FIRST_CUSTOM_BORDER_FILL = 4
+HWP_LINE_WIDTHS_MM = (0.1, 0.12, 0.15, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 1.0, 1.5, 2.0)
+MM_PER_POINT = 0.3528
+
+
+def hwp_line_width(points):
+    millimetres = points * MM_PER_POINT
+    nearest = min(HWP_LINE_WIDTHS_MM, key=lambda width: abs(width - millimetres))
+    return f"{nearest:g} mm" if nearest not in (1.0, 2.0) else f"{nearest:.1f} mm"
 INVALID_XML_CHARS = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f]")
 
 NAMESPACES = (
@@ -83,6 +93,7 @@ class HwpxWriter:
         self.default_para = self.para_shapes.id_for(Paragraph())
         self.images = []
         self.object_id = 1000
+        self.custom_border_fills = {}
 
     def next_object_id(self):
         self.object_id += 1
@@ -170,6 +181,9 @@ class HwpxWriter:
         border_fills = "".join(self.border_fill_xml(fill_id, border_type, width)
                                for fill_id, border_type, width in ((1, "NONE", "0.1 mm"), (2, "NONE", "0.1 mm"),
                                                                    (3, "SOLID", "0.12 mm")))
+        border_fills += "".join(self.custom_border_fill_xml(fill_id, sides)
+                                for sides, fill_id in self.custom_border_fills.items())
+        border_fill_count = 3 + len(self.custom_border_fills)
         char_properties = "".join(self.char_property_xml(shape_id, key)
                                   for key, shape_id in self.char_shapes.entries.items())
         para_properties = "".join(self.para_property_xml(shape_id, key)
@@ -178,7 +192,7 @@ class HwpxWriter:
             XML_DECLARATION + f'<hh:head {NAMESPACES} version="1.2" secCnt="1">'
             '<hh:beginNum page="1" footnote="1" endnote="1" pic="1" tbl="1" equation="1"/><hh:refList>'
             f'<hh:fontfaces itemCnt="{len(LANGUAGES)}">{fonts}</hh:fontfaces>'
-            f'<hh:borderFills itemCnt="3">{border_fills}</hh:borderFills>'
+            f'<hh:borderFills itemCnt="{border_fill_count}">{border_fills}</hh:borderFills>'
             f'<hh:charProperties itemCnt="{len(self.char_shapes.entries)}">{char_properties}</hh:charProperties>'
             '<hh:tabProperties itemCnt="1"><hh:tabPr id="0" autoTabLeft="0" autoTabRight="0"/></hh:tabProperties>'
             f'<hh:paraProperties itemCnt="{len(self.para_shapes.entries)}">{para_properties}</hh:paraProperties>'
@@ -188,6 +202,23 @@ class HwpxWriter:
             '<hh:docOption><hh:linkinfo path="" pageInherit="0" footnoteInherit="0"/></hh:docOption>'
             '<hh:trackchageConfig flags="56"/></hh:head>'
         )
+
+    def border_fill_for(self, cell):
+        if cell.borders is None:
+            return TABLE_BORDER_FILL
+        top, right, bottom, left = cell.borders
+        sides = tuple(hwp_line_width(width) if width > 0 else None for width in (left, right, top, bottom))
+        if sides not in self.custom_border_fills:
+            self.custom_border_fills[sides] = FIRST_CUSTOM_BORDER_FILL + len(self.custom_border_fills)
+        return self.custom_border_fills[sides]
+
+    def custom_border_fill_xml(self, fill_id, sides):
+        parts = "".join(
+            f'<hh:{side}Border type="{"SOLID" if width else "NONE"}" width="{width or "0.1 mm"}" color="#000000"/>'
+            for side, width in zip(("left", "right", "top", "bottom"), sides))
+        return (f'<hh:borderFill id="{fill_id}" threeD="0" shadow="0" centerLine="NONE" breakCellSeparateLine="0">'
+                '<hh:slash type="NONE" Crooked="0" isCounter="0"/><hh:backSlash type="NONE" Crooked="0" isCounter="0"/>'
+                f'{parts}<hh:diagonal type="NONE" width="0.1 mm" color="#000000"/></hh:borderFill>')
 
     def border_fill_xml(self, fill_id, border_type, width):
         sides = "".join(f'<hh:{side}Border type="{border_type}" width="{width}" color="#000000"/>'
@@ -287,7 +318,10 @@ class HwpxWriter:
         else:
             content = ""
         prefix = self.section_run() if first else ""
-        return (f'<hp:p id="0" paraPrIDRef="{self.default_para}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">'
+        para_id = self.default_para
+        if isinstance(block, Table) and block.align == "center":
+            para_id = self.para_shapes.id_for(Paragraph(align="center"))
+        return (f'<hp:p id="0" paraPrIDRef="{para_id}" styleIDRef="0" pageBreak="0" columnBreak="0" merged="0">'
                 f'{prefix}<hp:run charPrIDRef="{self.default_char}">{content}<hp:t/></hp:run></hp:p>')
 
     def section_run(self):
@@ -334,7 +368,7 @@ class HwpxWriter:
                 inner_width = max(cell_width - 2 * CELL_MARGIN / HWPUNIT_PER_POINT, 10)
                 content = "".join(self.block_xml(block, inner_width) for block in cell.blocks) or self.paragraph_xml(Paragraph())
                 cells_xml.append(
-                    f'<hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="{TABLE_BORDER_FILL}">'
+                    f'<hp:tc name="" header="0" hasMargin="0" protect="0" editable="0" dirty="0" borderFillIDRef="{self.border_fill_for(cell)}">'
                     '<hp:subList id="" textDirection="HORIZONTAL" lineWrap="BREAK" vertAlign="CENTER" linkListIDRef="0" '
                     'linkListNextIDRef="0" textWidth="0" textHeight="0" hasTextRef="0" hasNumRef="0">'
                     f'{content}</hp:subList>'
@@ -347,7 +381,7 @@ class HwpxWriter:
         return (
             f'<hp:tbl id="{self.next_object_id()}" zOrder="0" numberingType="TABLE" textWrap="TOP_AND_BOTTOM" '
             'textFlow="BOTH_SIDES" lock="0" dropcapstyle="None" pageBreak="CELL" repeatHeader="1" '
-            f'rowCnt="{table.rows}" colCnt="{table.cols}" cellSpacing="0" borderFillIDRef="{TABLE_BORDER_FILL}" noAdjust="0">'
+            f'rowCnt="{table.rows}" colCnt="{table.cols}" cellSpacing="0" borderFillIDRef="{NO_BORDER_FILL if table.has_custom_borders else TABLE_BORDER_FILL}" noAdjust="0">'
             f'<hp:sz width="{hwpunit(sum(widths))}" widthRelTo="ABSOLUTE" height="{hwpunit(sum(row_heights))}" '
             'heightRelTo="ABSOLUTE" protect="0"/>'
             '<hp:pos treatAsChar="1" affectLSpacing="0" flowWithText="1" allowOverlap="0" holdAnchorAndSO="0" '

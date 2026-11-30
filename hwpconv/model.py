@@ -1,6 +1,8 @@
 from dataclasses import dataclass, field
 from typing import Optional, Union
 
+DEFAULT_BORDER = 0.5
+
 
 @dataclass
 class Run:
@@ -47,6 +49,10 @@ class Cell:
     colspan: int = 1
     width: float = 0.0
     blocks: list = field(default_factory=list)
+    borders: Optional[tuple] = None
+
+    def edge_widths(self):
+        return self.borders if self.borders is not None else (DEFAULT_BORDER,) * 4
 
 
 @dataclass
@@ -54,6 +60,11 @@ class Table:
     rows: int
     cols: int
     cells: list = field(default_factory=list)
+    align: str = "center"
+
+    @property
+    def has_custom_borders(self):
+        return any(cell.borders is not None for cell in self.cells)
 
     def column_widths(self, available_width):
         widths = [0.0] * self.cols

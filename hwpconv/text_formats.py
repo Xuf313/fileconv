@@ -473,9 +473,13 @@ def table_html(table, body_size, available_width):
             span = (f' colspan="{colspan}"' if colspan > 1 else "") + (f' rowspan="{rowspan}"' if rowspan > 1 else "")
             width = sum(widths[cell.col:cell.col + colspan])
             content = blocks_html(cell.blocks, body_size, width) or "&nbsp;"
-            cells.append(f'<td{span} style="width:{width:g}pt">{content}</td>')
+            edges = cell.edge_widths()
+            border_style = ";".join(f"border-{side}:{f'{value:g}pt solid #000' if value > 0 else 'none'}"
+                                    for side, value in zip(("top", "right", "bottom", "left"), edges))
+            cells.append(f'<td{span} style="width:{width:g}pt;{border_style}">{content}</td>')
         rows.append(f"<tr>{''.join(cells)}</tr>")
-    return f"<table>{''.join(rows)}</table>"
+    margin = "margin-left:auto;margin-right:auto" if table.align == "center" else "margin-left:0"
+    return f'<table style="{margin}">{"".join(rows)}</table>'
 
 
 def body_font_size(document):

@@ -24,6 +24,28 @@ def set_run_font(run, font_name):
     fonts.set(qn("w:eastAsia"), font_name)
 
 
+TC_BORDER_SUCCESSORS = {qn(f"w:{name}") for name in ("shd", "noWrap", "tcMar", "textDirection", "tcFitText", "vAlign", "hideMark")}
+
+
+def set_cell_borders(word_cell, top, right, bottom, left):
+    cell_properties = word_cell._tc.get_or_add_tcPr()
+    existing = cell_properties.find(qn("w:tcBorders"))
+    if existing is not None:
+        cell_properties.remove(existing)
+    borders = cell_properties.makeelement(qn("w:tcBorders"), {})
+    for side, width in (("top", top), ("left", left), ("bottom", bottom), ("right", right)):
+        if width > 0:
+            attributes = {qn("w:val"): "single", qn("w:sz"): str(max(2, int(round(width * 8)))), qn("w:space"): "0", qn("w:color"): "000000"}
+        else:
+            attributes = {qn("w:val"): "nil"}
+        borders.append(borders.makeelement(qn(f"w:{side}"), attributes))
+    successor = next((child for child in cell_properties if child.tag in TC_BORDER_SUCCESSORS), None)
+    if successor is not None:
+        successor.addprevious(borders)
+    else:
+        cell_properties.append(borders)
+
+
 def set_cell_margins(word_table, margin):
     table_properties = word_table._tbl.tblPr
     margins = table_properties.makeelement(qn("w:tblCellMar"), {})
@@ -77,22 +99,34 @@ class BlockWriter:
         return self.container.add_paragraph()
 
     def write(self, blocks):
+        break_pending = False
         for block in blocks:
-            if isinstance(block, Paragraph):
-                fill_paragraph(self.next_paragraph(), block, self.font_name)
-            elif isinstance(block, Image):
-                add_image(self.next_paragraph(), block, self.available_width)
+            if isinstance(block, PageBreak):
+                break_pending = hasattr(self.container, "add_page_break") and self.container.paragraphs != []
+                continue
+            if isinstance(block, (Paragraph, Image)):
+                paragraph = self.next_paragraph()
+                if isinstance(block, Paragraph):
+                    fill_paragraph(paragraph, block, self.font_name)
+                else:
+                    add_image(paragraph, block, self.available_width)
+                if break_pending:
+                    paragraph.paragraph_format.page_break_before = True
+                    break_pending = False
             elif isinstance(block, Table) and block.rows and block.cols:
+                if break_pending:
+                    self.container.add_page_break()
+                    break_pending = False
                 self.reusable_paragraph = None
                 self.write_table(block)
-            elif isinstance(block, PageBreak) and hasattr(self.container, "add_page_break"):
-                self.container.add_page_break()
 
     def write_table(self, table):
         widths = table.column_widths(self.available_width)
         word_table = self.container.add_table(rows=table.rows, cols=table.cols)
-        word_table.style = "Table Grid"
-        word_table.alignment = WD_TABLE_ALIGNMENT.CENTER
+        custom_borders = table.has_custom_borders
+        if not custom_borders:
+            word_table.style = "Table Grid"
+        word_table.alignment = WD_TABLE_ALIGNMENT.CENTER if table.align == "center" else WD_TABLE_ALIGNMENT.LEFT
         word_table.autofit = False
         for grid_column, width in zip(word_table._tbl.tblGrid.gridCol_lst, widths):
             grid_column.w = Pt(width)
@@ -108,6 +142,11 @@ class BlockWriter:
             word_cell = word_table.cell(cell.row, cell.col)
             if last_row > cell.row or last_col > cell.col:
                 word_cell = word_cell.merge(word_table.cell(last_row, last_col))
+            if custom_borders:
+                top, right, bottom, left = cell.edge_widths()
+                set_cell_borders(word_cell, top, right, bottom if last_row == cell.row else 0.0, left)
+                if last_row > cell.row:
+                    set_cell_borders(word_table.cell(last_row, cell.col), 0.0, right, bottom, left)
             cell_width = sum(widths[cell.col:last_col + 1]) - 10
             BlockWriter(word_cell, self.font_name, max(cell_width, 20), is_cell=True).write(cell.blocks)
 
