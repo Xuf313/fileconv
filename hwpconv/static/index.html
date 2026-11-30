@@ -7,518 +7,430 @@
 <title>HWP Converter</title>
 <style>
 :root {
-  --bg: #f2f2f7;
-  --surface: #ffffff;
-  --label: #000000;
-  --label-secondary: rgba(60, 60, 67, 0.6);
-  --label-tertiary: rgba(60, 60, 67, 0.3);
-  --separator: rgba(60, 60, 67, 0.29);
-  --fill: rgba(118, 118, 128, 0.12);
-  --fill-strong: rgba(118, 118, 128, 0.2);
-  --tint: #007aff;
-  --tint-soft: rgba(0, 122, 255, 0.12);
-  --green: #34c759;
+  --window: #ffffff;
+  --sidebar: rgba(236, 236, 240, 0.86);
+  --toolbar: rgba(246, 246, 248, 0.86);
+  --row-alt: #f5f5f7;
+  --label: rgba(0, 0, 0, 0.85);
+  --label-secondary: rgba(0, 0, 0, 0.5);
+  --label-tertiary: rgba(0, 0, 0, 0.26);
+  --separator: rgba(0, 0, 0, 0.1);
+  --hover: rgba(0, 0, 0, 0.05);
+  --sidebar-selected: rgba(0, 0, 0, 0.09);
+  --control: #ffffff;
+  --control-border: rgba(0, 0, 0, 0.14);
+  --accent: #007aff;
+  --accent-text: #ffffff;
+  --selection: #0064e1;
   --red: #ff3b30;
+  --green: #28cd41;
   --indigo: #5856d6;
-  --paper: #ffffff;
-  --paper-fold: #e5e5ea;
-  --glyph: rgba(60, 60, 67, 0.1);
-  --paper-shadow: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.05)) drop-shadow(0 10px 24px rgba(0, 0, 0, 0.08));
-  --paper-shadow-lifted: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.05)) drop-shadow(0 26px 44px rgba(0, 0, 0, 0.16));
-  --nav-bg: rgba(242, 242, 247, 0.78);
-  --thumb: #ffffff;
-  --thumb-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04);
-  --focus: 0 0 0 4px rgba(0, 122, 255, 0.45);
+  --focus: 0 0 0 3px rgba(0, 122, 255, 0.5);
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Segoe UI", system-ui, "Noto Sans KR", sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", "Segoe UI", system-ui, "Noto Sans KR", sans-serif;
-  --ease: cubic-bezier(0.25, 0.1, 0.25, 1);
-  --spring: cubic-bezier(0.32, 0.72, 0, 1);
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #000000;
-    --surface: #1c1c1e;
-    --label: #ffffff;
-    --label-secondary: rgba(235, 235, 245, 0.6);
-    --label-tertiary: rgba(235, 235, 245, 0.3);
-    --separator: rgba(84, 84, 88, 0.6);
-    --fill: rgba(118, 118, 128, 0.24);
-    --fill-strong: rgba(118, 118, 128, 0.36);
-    --tint: #0a84ff;
-    --tint-soft: rgba(10, 132, 255, 0.2);
-    --green: #30d158;
+    --window: #1e1e1e;
+    --sidebar: rgba(44, 44, 46, 0.86);
+    --toolbar: rgba(38, 38, 40, 0.86);
+    --row-alt: rgba(255, 255, 255, 0.035);
+    --label: rgba(255, 255, 255, 0.86);
+    --label-secondary: rgba(255, 255, 255, 0.55);
+    --label-tertiary: rgba(255, 255, 255, 0.25);
+    --separator: rgba(255, 255, 255, 0.1);
+    --hover: rgba(255, 255, 255, 0.06);
+    --sidebar-selected: rgba(255, 255, 255, 0.1);
+    --control: rgba(255, 255, 255, 0.1);
+    --control-border: rgba(255, 255, 255, 0.08);
+    --accent: #0a84ff;
+    --selection: #0058d0;
     --red: #ff453a;
+    --green: #32d74b;
     --indigo: #5e5ce6;
-    --paper: #2c2c2e;
-    --paper-fold: #48484a;
-    --glyph: rgba(235, 235, 245, 0.1);
-    --paper-shadow: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6));
-    --paper-shadow-lifted: drop-shadow(0 26px 44px rgba(0, 0, 0, 0.8));
-    --nav-bg: rgba(0, 0, 0, 0.72);
-    --thumb: #636366;
-    --thumb-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
-    --focus: 0 0 0 4px rgba(10, 132, 255, 0.55);
+    --focus: 0 0 0 3px rgba(10, 132, 255, 0.6);
   }
 }
 :root[data-theme="dark"] {
-  --bg: #000000;
-  --surface: #1c1c1e;
-  --label: #ffffff;
-  --label-secondary: rgba(235, 235, 245, 0.6);
-  --label-tertiary: rgba(235, 235, 245, 0.3);
-  --separator: rgba(84, 84, 88, 0.6);
-  --fill: rgba(118, 118, 128, 0.24);
-  --fill-strong: rgba(118, 118, 128, 0.36);
-  --tint: #0a84ff;
-  --tint-soft: rgba(10, 132, 255, 0.2);
-  --green: #30d158;
+  --window: #1e1e1e;
+  --sidebar: rgba(44, 44, 46, 0.86);
+  --toolbar: rgba(38, 38, 40, 0.86);
+  --row-alt: rgba(255, 255, 255, 0.035);
+  --label: rgba(255, 255, 255, 0.86);
+  --label-secondary: rgba(255, 255, 255, 0.55);
+  --label-tertiary: rgba(255, 255, 255, 0.25);
+  --separator: rgba(255, 255, 255, 0.1);
+  --hover: rgba(255, 255, 255, 0.06);
+  --sidebar-selected: rgba(255, 255, 255, 0.1);
+  --control: rgba(255, 255, 255, 0.1);
+  --control-border: rgba(255, 255, 255, 0.08);
+  --accent: #0a84ff;
+  --selection: #0058d0;
   --red: #ff453a;
+  --green: #32d74b;
   --indigo: #5e5ce6;
-  --paper: #2c2c2e;
-  --paper-fold: #48484a;
-  --glyph: rgba(235, 235, 245, 0.1);
-  --paper-shadow: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.6));
-  --paper-shadow-lifted: drop-shadow(0 26px 44px rgba(0, 0, 0, 0.8));
-  --nav-bg: rgba(0, 0, 0, 0.72);
-  --thumb: #636366;
-  --thumb-shadow: 0 3px 8px rgba(0, 0, 0, 0.3);
-  --focus: 0 0 0 4px rgba(10, 132, 255, 0.55);
+  --focus: 0 0 0 3px rgba(10, 132, 255, 0.6);
 }
 
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
+html, body { height: 100%; }
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--window);
   color: var(--label);
-  font: 17px/22px var(--font);
-  letter-spacing: -0.41px;
+  font: 13px/16px var(--font);
   -webkit-font-smoothing: antialiased;
-  min-height: 100vh;
+  overflow: hidden;
 }
-button, input { font: inherit; color: inherit; letter-spacing: inherit; }
-button { cursor: pointer; }
+button, input { font: inherit; color: inherit; }
+button { cursor: default; }
 :focus-visible { outline: none; box-shadow: var(--focus); }
+svg { display: block; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.nav {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  height: 52px;
-  padding: 0 max(16px, env(safe-area-inset-left), calc((100% - 680px) / 2 + 16px));
+.app {
+  height: 100dvh;
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  border-bottom: 0.5px solid transparent;
-  transition: background 0.2s var(--ease), border-color 0.2s var(--ease);
+  grid-template-columns: 210px 1fr;
+  grid-template-rows: 52px 1fr 28px;
+  grid-template-areas: "sidebar toolbar" "sidebar content" "sidebar status";
 }
-.nav.is-scrolled {
-  background: var(--nav-bg);
-  -webkit-backdrop-filter: saturate(180%) blur(20px);
-  backdrop-filter: saturate(180%) blur(20px);
-  border-bottom-color: var(--separator);
+
+.sidebar {
+  grid-area: sidebar;
+  display: flex;
+  flex-direction: column;
+  padding: 60px 10px 12px;
+  background: var(--sidebar);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+  backdrop-filter: saturate(180%) blur(30px);
+  border-right: 1px solid var(--separator);
 }
-.nav-title {
-  grid-column: 2;
-  font-size: 17px;
+.sidebar-heading {
+  margin: 0 0 4px;
+  padding: 0 8px;
+  font-size: 11px;
+  line-height: 14px;
   font-weight: 600;
-  opacity: 0;
-  transform: translateY(4px);
-  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+  color: var(--label-secondary);
 }
-.nav.is-scrolled .nav-title { opacity: 1; transform: none; }
-.nav-actions { grid-column: 3; justify-self: end; }
-
-.text-button {
-  min-height: 44px;
-  padding: 0 4px;
+.source-list { display: grid; gap: 1px; }
+.source-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
   border: 0;
+  border-radius: 6px;
   background: none;
-  color: var(--tint);
-  font-size: 17px;
-  border-radius: 8px;
+  text-align: left;
 }
-.text-button:hover { opacity: 0.7; }
-.text-button:active { opacity: 0.4; }
-.text-button[hidden] { display: none; }
-
-main {
-  max-width: 680px;
-  margin: 0 auto;
-  padding: 0 max(16px, env(safe-area-inset-right)) 64px max(16px, env(safe-area-inset-left));
-}
-
-.large-title {
-  margin: 12px 0 0;
-  text-align: center;
-  font: 700 34px/41px var(--font-display);
-  letter-spacing: 0.37px;
-}
-.subtitle {
-  margin: 6px 0 40px;
-  text-align: center;
+.source-item:hover { background: var(--hover); }
+.source-item[aria-checked="true"] { background: var(--sidebar-selected); font-weight: 500; }
+.source-item svg { width: 16px; height: 16px; color: var(--accent); flex: none; }
+.source-item .ext { margin-left: auto; color: var(--label-tertiary); font-size: 11px; font-weight: 400; }
+.sidebar-note {
+  margin: auto 8px 0;
+  font-size: 11px;
+  line-height: 14px;
   color: var(--label-secondary);
 }
 
-.stage {
+.toolbar {
+  grid-area: toolbar;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 32px;
+  gap: 8px;
+  padding: 0 12px 0 20px;
+  background: var(--toolbar);
+  -webkit-backdrop-filter: saturate(180%) blur(30px);
+  backdrop-filter: saturate(180%) blur(30px);
+  border-bottom: 1px solid var(--separator);
 }
-.sheet-lift {
-  filter: var(--paper-shadow);
-  transition: transform 0.45s var(--spring), filter 0.45s var(--spring);
-}
-.sheet {
-  --fold: 40px;
-  position: relative;
-  width: min(280px, 66vw);
-  aspect-ratio: 1 / 1.414;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  padding: 0 20px 28px;
-  border-radius: 6px;
-  background: var(--paper);
-  clip-path: polygon(0 0, calc(100% - var(--fold)) 0, 100% var(--fold), 100% 100%, 0 100%);
-  overflow: hidden;
-  cursor: pointer;
-}
-.sheet::after {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: var(--fold);
-  height: var(--fold);
-  background: var(--paper-fold);
-  border-bottom-left-radius: 6px;
-  clip-path: polygon(0 0, 0 100%, 100% 100%);
-}
-.glyph {
-  position: absolute;
-  inset: 0 0 32%;
+.window-title { margin-right: auto; min-width: 0; }
+.window-title h1 { margin: 0; font-size: 15px; line-height: 18px; font-weight: 700; }
+.window-title p { margin: 0; font-size: 11px; line-height: 14px; color: var(--label-secondary); white-space: nowrap; }
+.tool-button {
   display: grid;
   place-items: center;
-  font: 200 min(148px, 34vw)/1 var(--font-display);
-  color: var(--glyph);
-  user-select: none;
-  transition: color 0.45s var(--ease), transform 0.45s var(--spring);
-}
-.scan {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 28%;
-  background: linear-gradient(to bottom, transparent, var(--tint-soft) 85%, var(--tint) 100%);
-  opacity: 0;
-  transform: translateY(-100%);
-  pointer-events: none;
-}
-.drop-title {
-  position: relative;
-  margin: 0 0 14px;
-  color: var(--label-secondary);
-  font-size: 15px;
-  line-height: 20px;
-  font-weight: 400;
-  letter-spacing: -0.24px;
-  text-align: center;
-}
-
-.stage.is-dragging .sheet-lift { transform: translateY(-10px) scale(1.04); filter: var(--paper-shadow-lifted); }
-.stage.is-dragging .glyph { color: var(--tint); transform: scale(1.06); }
-.stage.is-busy .glyph { color: var(--tint); }
-.stage.is-busy .scan { opacity: 1; animation: scan 1.8s var(--ease) infinite; }
-.stage.is-done .glyph { color: var(--green); }
-@keyframes scan {
-  from { transform: translateY(-100%); }
-  to { transform: translateY(360%); }
-}
-
-.filled-button {
-  position: relative;
-  min-height: 44px;
-  padding: 0 20px;
+  width: 32px;
+  height: 28px;
   border: 0;
-  border-radius: 12px;
-  background: var(--tint);
-  color: #ffffff;
-  font-size: 17px;
-  font-weight: 600;
-  transition: opacity 0.15s var(--ease), transform 0.15s var(--ease);
+  border-radius: 6px;
+  background: none;
+  color: var(--label-secondary);
 }
-.filled-button:hover { opacity: 0.88; }
-.filled-button:active { opacity: 0.7; transform: scale(0.98); }
+.tool-button:hover:not(:disabled) { background: var(--hover); color: var(--label); }
+.tool-button:active:not(:disabled) { background: var(--sidebar-selected); }
+.tool-button:disabled { color: var(--label-tertiary); }
+.tool-button svg { width: 18px; height: 18px; }
+.tool-group { display: flex; gap: 2px; }
 
 .segmented {
-  --index: 0;
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  width: min(280px, 100%);
+  display: inline-grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
   padding: 2px;
-  border-radius: 9px;
-  background: var(--fill);
-}
-.segmented::before {
-  content: "";
-  position: absolute;
-  top: 2px;
-  bottom: 2px;
-  left: 2px;
-  width: calc((100% - 4px) / 3);
   border-radius: 7px;
-  background: var(--thumb);
-  box-shadow: var(--thumb-shadow);
-  transform: translateX(calc(var(--index) * 100%));
-  transition: transform 0.3s var(--spring);
+  background: var(--hover);
 }
-.segmented input { position: absolute; opacity: 0; pointer-events: none; }
-.segmented label {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  min-height: 32px;
-  font-size: 13px;
+.segmented button {
+  min-width: 52px;
+  height: 22px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 5px;
+  background: none;
+  font-size: 12px;
+}
+.segmented.compact-picker { display: none; }
+.segmented button[aria-checked="true"] {
+  background: var(--control);
+  box-shadow: 0 0 0 0.5px var(--control-border), 0 1px 2px rgba(0, 0, 0, 0.12);
   font-weight: 500;
-  letter-spacing: -0.08px;
-  border-radius: 7px;
-  cursor: pointer;
-  user-select: none;
 }
-.segmented input:checked + label { font-weight: 600; }
-.segmented input:focus-visible + label { box-shadow: var(--focus); }
 
-.section-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin: 48px 20px 7px;
-  font-size: 13px;
-  line-height: 18px;
-  letter-spacing: -0.08px;
-  color: var(--label-secondary);
-}
-.section-header h2 { margin: 0; font: inherit; }
-
-.file-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-radius: 10px;
-  background: var(--surface);
-  overflow: hidden;
-}
-.file-row {
+.content {
+  grid-area: content;
   position: relative;
-  display: grid;
-  grid-template-columns: 40px 1fr auto;
-  align-items: center;
-  gap: 12px;
-  min-height: 64px;
-  padding: 10px 12px 10px 16px;
-  animation: row-in 0.35s var(--spring);
+  overflow: auto;
+  outline: none;
 }
-.file-row + .file-row::before {
+.content::after {
   content: "";
   position: absolute;
+  inset: 6px;
+  border-radius: 8px;
+  z-index: 2;
+  box-shadow: inset 0 0 0 3px var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease;
+}
+.content.is-dragging::after { opacity: 1; }
+
+.file-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.file-table th {
+  position: sticky;
   top: 0;
-  left: 68px;
-  right: 0;
-  border-top: 0.5px solid var(--separator);
+  z-index: 1;
+  height: 28px;
+  padding: 0 10px;
+  background: var(--window);
+  border-bottom: 1px solid var(--separator);
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--label-secondary);
+  text-align: left;
 }
-@keyframes row-in {
-  from { opacity: 0; transform: translateY(-6px); }
+.file-table th + th::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  bottom: 7px;
+  border-left: 1px solid var(--separator);
 }
-.file-icon { width: 40px; height: 48px; display: block; }
-.file-icon .sheet-shape { fill: var(--fill); }
-.file-icon .fold-shape { fill: var(--fill-strong); }
-.file-icon .badge { fill: var(--label-tertiary); }
-.file-row[data-kind="hwp"] .badge { fill: var(--indigo); }
-.file-row[data-kind="docx"] .badge { fill: var(--tint); }
-.file-row[data-kind="pdf"] .badge { fill: var(--red); }
-.file-icon text { fill: #ffffff; font: 700 8px var(--font); letter-spacing: 0; }
-.file-text { min-width: 0; }
-.file-name {
-  margin: 0;
+.col-name { width: auto; }
+.col-kind { width: 90px; }
+.col-size { width: 80px; }
+.col-status { width: 230px; }
+.file-table td {
+  height: 32px;
+  padding: 0 10px;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  white-space: nowrap;
 }
-.file-detail {
-  margin: 2px 0 0;
-  font-size: 13px;
-  line-height: 18px;
-  letter-spacing: -0.08px;
-  color: var(--label-secondary);
-}
-.file-detail.is-error { color: var(--red); }
-
-.file-actions { display: flex; align-items: center; gap: 8px; }
-.capsule {
-  position: relative;
+.file-table tbody tr:nth-child(even) { background: var(--row-alt); }
+.file-table tbody tr { outline: none; }
+.file-table tbody tr[aria-selected="true"] { background: var(--selection); color: #ffffff; }
+.file-table tbody tr[aria-selected="true"] .secondary,
+.file-table tbody tr[aria-selected="true"] .status-text { color: rgba(255, 255, 255, 0.82); }
+.file-table tbody tr[aria-selected="true"] .status-text.is-error { color: #ffffff; }
+.file-table tbody tr:focus-visible { box-shadow: inset var(--focus); }
+.name-cell { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.name-cell span { overflow: hidden; text-overflow: ellipsis; }
+.doc-icon { width: 16px; height: 20px; flex: none; }
+.doc-icon .page { fill: var(--window); stroke: var(--label-tertiary); }
+.doc-icon .band { fill: var(--label-tertiary); }
+tr[data-kind="hwp"] .doc-icon .band { fill: var(--indigo); }
+tr[data-kind="docx"] .doc-icon .band { fill: var(--accent); }
+tr[data-kind="pdf"] .doc-icon .band { fill: var(--red); }
+.secondary { color: var(--label-secondary); }
+.status-cell { display: flex; align-items: center; gap: 6px; }
+.status-text { color: var(--label-secondary); overflow: hidden; text-overflow: ellipsis; }
+.status-text.is-error { color: var(--red); }
+.download {
   display: inline-grid;
   place-items: center;
-  min-width: 60px;
-  min-height: 30px;
-  padding: 0 14px;
-  border-radius: 999px;
-  background: var(--fill);
-  color: var(--tint);
-  font-size: 15px;
-  font-weight: 600;
-  letter-spacing: -0.24px;
+  height: 20px;
+  padding: 0 9px;
+  border-radius: 5px;
+  background: var(--control);
+  box-shadow: 0 0 0 0.5px var(--control-border), 0 0.5px 1px rgba(0, 0, 0, 0.1);
+  color: var(--label);
+  font-size: 12px;
   text-decoration: none;
 }
-.capsule::after { content: ""; position: absolute; inset: -7px -2px; }
-.capsule:hover { background: var(--fill-strong); }
-.capsule:active { opacity: 0.6; }
-.icon-button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-right: -8px;
-  border: 0;
-  border-radius: 22px;
-  background: none;
-  color: var(--label-tertiary);
-}
-.icon-button:hover { color: var(--label-secondary); }
-.icon-button svg { width: 22px; height: 22px; }
-
-.spinner { width: 20px; height: 20px; color: var(--label-secondary); animation: spin 0.8s steps(8) infinite; }
+.download:hover { filter: brightness(0.96); }
+.download:active { filter: brightness(0.9); }
+.done-mark { width: 14px; height: 14px; color: var(--green); flex: none; }
+.done-mark .tick { stroke: #ffffff; }
+tr[aria-selected="true"] .done-mark { color: #ffffff; }
+tr[aria-selected="true"] .done-mark .tick { stroke: var(--selection); }
+.spinner { width: 14px; height: 14px; color: var(--label-secondary); flex: none; animation: spin 0.8s steps(8) infinite; }
+tr[aria-selected="true"] .spinner { color: #ffffff; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.empty-list {
-  padding: 20px 16px;
-  color: var(--label-secondary);
-  font-size: 15px;
+.empty-state {
+  position: absolute;
+  inset: 28px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
   text-align: center;
+  padding: 24px;
 }
-.section-footer {
-  margin: 7px 20px 0;
+.empty-state[hidden] { display: none; }
+.empty-state svg { width: 56px; height: 56px; color: var(--label-tertiary); margin-bottom: 14px; }
+.empty-state h2 { margin: 0; font-size: 17px; line-height: 22px; font-weight: 600; }
+.empty-state p { margin: 4px 0 16px; color: var(--label-secondary); }
+.push-button {
+  height: 24px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: var(--accent-text);
   font-size: 13px;
-  line-height: 18px;
-  letter-spacing: -0.08px;
-  color: var(--label-secondary);
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.12);
 }
-.download-all { display: flex; justify-content: center; margin-top: 24px; }
-.download-all[hidden] { display: none; }
+.push-button:active { filter: brightness(0.9); }
 
-@media (max-width: 480px) {
-  .large-title { font-size: 30px; line-height: 36px; }
-  .subtitle { margin-bottom: 28px; }
-  .file-row { grid-template-columns: 32px 1fr; padding-right: 8px; }
-  .file-icon { width: 32px; height: 40px; }
-  .file-row + .file-row::before { left: 60px; }
-  .file-actions { grid-column: 2; justify-content: flex-start; flex-wrap: wrap; }
-  .icon-button { position: absolute; top: 4px; right: 4px; margin: 0; }
-  .file-text { padding-right: 36px; }
+.status-bar {
+  grid-area: status;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid var(--separator);
+  font-size: 11px;
+  color: var(--label-secondary);
+  background: var(--window);
+}
+
+@media (max-width: 720px) {
+  .app { grid-template-columns: 1fr; grid-template-areas: "toolbar" "content" "status"; grid-template-rows: auto 1fr 28px; }
+  .sidebar { display: none; }
+  .toolbar { flex-wrap: wrap; padding: 10px 12px; row-gap: 10px; }
+  .segmented.compact-picker { display: inline-grid; order: 3; width: 100%; }
+  .file-table td, .file-table th { padding: 0 8px; }
+  .col-kind, .col-size, .kind-cell, .size-cell { display: none; }
+  .col-status { width: 150px; }
+  .file-table td { height: 44px; }
+  .tool-button { width: 44px; height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-  .spinner { animation: spin 1.6s steps(8) infinite !important; }
+  *, *::before, *::after { transition: none !important; }
+  .spinner { animation-duration: 1.6s; }
 }
 </style>
 </head>
 <body>
-<header class="nav" id="nav">
-  <span class="nav-title" aria-hidden="true">HWP Converter</span>
-  <div class="nav-actions">
-    <button class="text-button" id="clear-button" type="button" hidden>Clear</button>
-  </div>
-</header>
-
-<main>
-  <h1 class="large-title" id="large-title">HWP Converter</h1>
-  <p class="subtitle">Convert between HWP, Word, and PDF.</p>
-
-  <section class="stage" id="stage" aria-labelledby="drop-title">
-    <div class="sheet-lift">
-      <div class="sheet" id="sheet">
-        <span class="glyph" aria-hidden="true">한</span>
-        <span class="scan" aria-hidden="true"></span>
-        <h2 class="drop-title" id="drop-title">Drop HWP, Word, or PDF files</h2>
-        <button class="filled-button" id="choose-button" type="button">Choose Files…</button>
-      </div>
+<div class="app">
+  <nav class="sidebar" aria-label="Output format">
+    <h2 class="sidebar-heading" id="sidebar-heading">Convert To</h2>
+    <div class="source-list" role="radiogroup" aria-labelledby="sidebar-heading" data-format-picker>
+      <button class="source-item" type="button" role="radio" data-format="pdf">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5v10h-8.5z"/><path d="M9.5 1.5v3h3"/><path d="M6 8.5h4.5M6 11h3"/></svg>
+        PDF<span class="ext">.pdf</span>
+      </button>
+      <button class="source-item" type="button" role="radio" data-format="docx">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5v10h-8.5z"/><path d="M9.5 1.5v3h3"/><path d="M5.8 8l.9 3.5L8.2 9l1.5 2.5.9-3.5"/></svg>
+        Word<span class="ext">.docx</span>
+      </button>
+      <button class="source-item" type="button" role="radio" data-format="hwpx">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 1.5h5.5L12.5 4.5v10h-8.5z"/><path d="M9.5 1.5v3h3"/><path d="M6 8h2.4M7.2 8v.6M6.4 10.4a.8.8 0 1 0 1.6 0 .8.8 0 1 0-1.6 0M9.8 7.6v4"/></svg>
+        HWP<span class="ext">.hwpx</span>
+      </button>
     </div>
-    <div class="segmented" id="format-control" role="radiogroup" aria-label="Convert to">
-      <input type="radio" name="format" id="format-pdf" value="pdf" checked>
-      <label for="format-pdf">PDF</label>
-      <input type="radio" name="format" id="format-docx" value="docx">
-      <label for="format-docx">Word</label>
-      <input type="radio" name="format" id="format-hwpx" value="hwpx">
-      <label for="format-hwpx">HWP</label>
+    <p class="sidebar-note">Files are converted on this computer and never leave it. HWP files are saved as .hwpx, which Hancom Office opens directly.</p>
+  </nav>
+
+  <header class="toolbar">
+    <div class="window-title">
+      <h1>HWP Converter</h1>
+      <p id="window-subtitle">Convert to PDF</p>
+    </div>
+    <div class="segmented compact-picker" role="radiogroup" aria-label="Convert to" data-format-picker>
+      <button type="button" role="radio" data-format="pdf">PDF</button>
+      <button type="button" role="radio" data-format="docx">Word</button>
+      <button type="button" role="radio" data-format="hwpx">HWP</button>
+    </div>
+    <div class="tool-group">
+      <button class="tool-button" id="add-button" type="button" title="Add Files (⌘O)" aria-label="Add Files">
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M9 3.5v11M3.5 9h11"/></svg>
+      </button>
+      <button class="tool-button" id="remove-button" type="button" title="Remove Selected (Delete)" aria-label="Remove Selected" disabled>
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 5h11M7 5V3.5h4V5M5 5l.7 9.5h6.6L13 5"/></svg>
+      </button>
+      <button class="tool-button" id="download-all-button" type="button" title="Download All" aria-label="Download All" disabled>
+        <svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3v8.5M5.5 8 9 11.5 12.5 8M3.5 14.5h11"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main class="content" id="content">
+    <table class="file-table" role="grid" aria-label="Files" aria-multiselectable="true">
+      <colgroup><col class="col-name"><col class="col-kind"><col class="col-size"><col class="col-status"></colgroup>
+      <thead><tr><th scope="col">Name</th><th scope="col" class="kind-cell">Kind</th><th scope="col" class="size-cell">Size</th><th scope="col">Status</th></tr></thead>
+      <tbody id="file-rows"></tbody>
+    </table>
+    <div class="empty-state" id="empty-state">
+      <svg viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 32l6-18h28l6 18v12a4 4 0 0 1-4 4H12a4 4 0 0 1-4-4z"/><path d="M8 32h11a9 9 0 0 0 18 0h11"/><path d="M28 8v18M21.5 19.5 28 26l6.5-6.5"/></svg>
+      <h2>Drop Files to Convert</h2>
+      <p>HWP, HWPX, Word, and PDF</p>
+      <button class="push-button" id="empty-add-button" type="button">Add Files…</button>
     </div>
     <input class="visually-hidden" id="file-input" type="file" accept=".hwp,.hwpx,.docx,.pdf" multiple tabindex="-1" aria-hidden="true">
-  </section>
+  </main>
 
-  <div class="section-header">
-    <h2>Files</h2>
-    <span id="file-count"></span>
-  </div>
-  <ul class="file-list" id="file-list" aria-live="polite">
-    <li class="empty-list" id="empty-list">No files yet</li>
-  </ul>
-  <p class="section-footer">Files are converted on this computer and never leave it. HWP files are saved in the .hwpx format, which Hancom Office opens directly.</p>
-
-  <div class="download-all" id="download-all" hidden>
-    <button class="filled-button" id="download-all-button" type="button">Download All</button>
-  </div>
-</main>
-
-<template id="row-template">
-  <li class="file-row">
-    <svg class="file-icon" viewBox="0 0 40 48" aria-hidden="true">
-      <path class="sheet-shape" d="M6 0h20l14 14v30a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V4a4 4 0 0 1 4-4z"/>
-      <path class="fold-shape" d="M26 0l14 14H30a4 4 0 0 1-4-4z"/>
-      <rect class="badge" x="0" y="26" width="31" height="13" rx="3"/>
-      <text x="15.5" y="35.5" text-anchor="middle" class="badge-text"></text>
-    </svg>
-    <div class="file-text">
-      <p class="file-name"></p>
-      <p class="file-detail"></p>
-    </div>
-    <div class="file-actions"></div>
-  </li>
-</template>
+  <footer class="status-bar" id="status-bar" aria-live="polite">No files</footer>
+</div>
 
 <script>
 const FORMAT_NAMES = { pdf: "PDF", docx: "Word", hwpx: "HWP" };
-const KIND_NAMES = { pdf: "a PDF", docx: "a Word file", hwp: "an HWP file" };
+const KIND_LABELS = { hwp: "HWP", docx: "Word", pdf: "PDF" };
 const KIND_BY_EXTENSION = { hwp: "hwp", hwpx: "hwp", docx: "docx", pdf: "pdf" };
 const TARGET_KIND = { pdf: "pdf", docx: "docx", hwpx: "hwp" };
 const MAX_PARALLEL = 2;
 
 const fileInput = document.getElementById("file-input");
-const stage = document.getElementById("stage");
-const fileList = document.getElementById("file-list");
-const emptyList = document.getElementById("empty-list");
-const fileCount = document.getElementById("file-count");
-const clearButton = document.getElementById("clear-button");
-const downloadAll = document.getElementById("download-all");
-const formatControl = document.getElementById("format-control");
-const rowTemplate = document.getElementById("row-template");
+const content = document.getElementById("content");
+const fileRows = document.getElementById("file-rows");
+const emptyState = document.getElementById("empty-state");
+const statusBar = document.getElementById("status-bar");
+const subtitle = document.getElementById("window-subtitle");
+const removeButton = document.getElementById("remove-button");
+const downloadAllButton = document.getElementById("download-all-button");
 
 const items = [];
 const queue = [];
 let activeJobs = 0;
-let nextId = 1;
-let wasBusy = false;
-let doneTimer = null;
+let currentFormat = "pdf";
+let anchorItem = null;
+let cursorItem = null;
 
-const REMOVE_ICON = `<svg viewBox="0 0 22 22" aria-hidden="true"><circle cx="11" cy="11" r="10" fill="currentColor"/><path d="M7.5 7.5l7 7M14.5 7.5l-7 7" stroke="var(--surface)" stroke-width="2" stroke-linecap="round"/></svg>`;
+const DONE_ICON = `<svg class="done-mark" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6.5" fill="currentColor"/><path class="tick" d="M4.2 7.2l1.9 1.9 3.7-4" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 
-function selectedFormat() {
-  return formatControl.querySelector("input:checked").value;
+function spinnerMarkup() {
+  const spokes = Array.from({ length: 8 }, (_, index) =>
+    `<line x1="7" y1="1.5" x2="7" y2="4" transform="rotate(${index * 45} 7 7)" opacity="${(index + 1) / 8}"/>`
+  ).join("");
+  return `<svg class="spinner" viewBox="0 0 14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">${spokes}</svg>`;
 }
 
 function extensionOf(name) {
@@ -531,24 +443,41 @@ function formatSize(bytes) {
   return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
 }
 
-function spinnerMarkup() {
-  const spokes = Array.from({ length: 8 }, (_, index) =>
-    `<line x1="10" y1="2.5" x2="10" y2="6" transform="rotate(${index * 45} 10 10)" opacity="${(index + 1) / 8}"/>`
-  ).join("");
-  return `<svg class="spinner" viewBox="0 0 20 20" stroke="currentColor" stroke-width="2" stroke-linecap="round" role="img" aria-label="Converting">${spokes}</svg>`;
-}
-
-function celebrate() {
-  clearTimeout(doneTimer);
-  stage.classList.add("is-done");
-  doneTimer = setTimeout(() => stage.classList.remove("is-done"), 1400);
+function setFormat(format) {
+  currentFormat = format;
+  document.querySelectorAll("[data-format-picker] [data-format]").forEach((button) => {
+    const checked = button.dataset.format === format;
+    button.setAttribute("aria-checked", String(checked));
+    button.tabIndex = checked ? 0 : -1;
+  });
+  subtitle.textContent = `Convert to ${FORMAT_NAMES[format]}`;
+  items.forEach(requestOutput);
 }
 
 function addFiles(fileCollection) {
   for (const file of Array.from(fileCollection)) {
-    const item = createItem(file);
+    const extension = extensionOf(file.name);
+    const row = document.createElement("tr");
+    const item = { file, row, kind: KIND_BY_EXTENSION[extension], outputs: {}, pending: new Set(), error: null, note: null, selected: false };
+    row.tabIndex = -1;
+    row.dataset.kind = item.kind || "other";
+    row.setAttribute("aria-selected", "false");
+    row.innerHTML = `
+      <td><div class="name-cell"><svg class="doc-icon" viewBox="0 0 16 20" aria-hidden="true"><path class="page" d="M1.5.5h9l4 4v15h-13z"/><rect class="band" x="1.5" y="12" width="13" height="4"/></svg><span></span></div></td>
+      <td class="kind-cell secondary"></td>
+      <td class="size-cell secondary"></td>
+      <td><div class="status-cell"></div></td>`;
+    row.querySelector(".name-cell span").textContent = file.name;
+    row.querySelector(".kind-cell").textContent = KIND_LABELS[item.kind] || (extension ? extension.toUpperCase() : "File");
+    row.querySelector(".size-cell").textContent = formatSize(file.size);
+    row.addEventListener("mousedown", (event) => {
+      if (event.target.closest("a")) return;
+      selectItem(item, event);
+    });
+    items.push(item);
+    fileRows.appendChild(row);
     if (!item.kind) {
-      item.error = "Only HWP, HWPX, Word (.docx), and PDF files can be converted.";
+      item.error = "Can't convert this kind of file";
       render(item);
     } else {
       requestOutput(item);
@@ -557,29 +486,14 @@ function addFiles(fileCollection) {
   updateChrome();
 }
 
-function createItem(file) {
-  const row = rowTemplate.content.firstElementChild.cloneNode(true);
-  const extension = extensionOf(file.name);
-  const item = { id: nextId++, file, row, kind: KIND_BY_EXTENSION[extension], outputs: {}, pending: new Set(), error: null, note: null };
-  row.dataset.kind = item.kind || "other";
-  row.querySelector(".file-name").textContent = file.name;
-  row.querySelector(".badge-text").textContent = (extension || "file").slice(0, 4).toUpperCase();
-  items.push(item);
-  fileList.appendChild(row);
-  return item;
-}
-
 function requestOutput(item) {
   if (item.error || !item.kind) return;
-  const format = selectedFormat();
   item.note = null;
-  if (TARGET_KIND[format] === item.kind) {
-    if (!Object.keys(item.outputs).length && !item.pending.size) {
-      item.note = `This is already ${KIND_NAMES[item.kind]}. Choose another format above.`;
-    }
-  } else if (!item.outputs[format] && !item.pending.has(format)) {
-    item.pending.add(format);
-    queue.push({ item, format });
+  if (TARGET_KIND[currentFormat] === item.kind) {
+    if (!Object.keys(item.outputs).length) item.note = `Already ${KIND_LABELS[item.kind]}`;
+  } else if (!item.outputs[currentFormat] && !item.pending.has(currentFormat)) {
+    item.pending.add(currentFormat);
+    queue.push({ item, format: currentFormat });
   }
   render(item);
   updateChrome();
@@ -610,9 +524,7 @@ async function runJob({ item, format }) {
     }
     item.outputs[format] = URL.createObjectURL(await response.blob());
   } catch (error) {
-    item.error = error instanceof TypeError
-      ? "The converter isn't running. Start it again with hwpconv-app."
-      : error.message;
+    item.error = error instanceof TypeError ? "The converter isn't running. Start it with hwpconv-app." : error.message;
   } finally {
     item.pending.delete(format);
     item.converting = null;
@@ -622,111 +534,182 @@ async function runJob({ item, format }) {
 }
 
 function render(item) {
-  const detail = item.row.querySelector(".file-detail");
-  const actions = item.row.querySelector(".file-actions");
+  const cell = item.row.querySelector(".status-cell");
   const stem = item.file.name.replace(/\.[^.]+$/, "");
-  detail.classList.toggle("is-error", Boolean(item.error));
-  actions.replaceChildren();
+  cell.replaceChildren();
+  const text = document.createElement("span");
+  text.className = "status-text";
 
   if (item.error) {
-    detail.textContent = item.error;
-  } else if (item.pending.size) {
-    detail.textContent = item.converting ? `Converting to ${FORMAT_NAMES[item.converting]}…` : "Waiting…";
-    actions.insertAdjacentHTML("beforeend", spinnerMarkup());
-  } else if (item.note) {
-    detail.textContent = item.note;
-  } else {
-    detail.textContent = `Ready to download (${formatSize(item.file.size)})`;
+    text.classList.add("is-error");
+    text.textContent = item.error;
+    text.title = item.error;
+    cell.append(text);
+    return;
   }
-
-  if (!item.pending.size) {
-    for (const format of ["pdf", "docx", "hwpx"]) {
-      if (!item.outputs[format]) continue;
-      const link = document.createElement("a");
-      link.className = "capsule";
-      link.href = item.outputs[format];
-      link.download = `${stem}.${format}`;
-      link.textContent = FORMAT_NAMES[format];
-      link.setAttribute("aria-label", `Download ${item.file.name} as ${FORMAT_NAMES[format]}`);
-      actions.appendChild(link);
-    }
+  if (item.pending.size) {
+    cell.insertAdjacentHTML("beforeend", spinnerMarkup());
+    text.textContent = item.converting ? `Converting to ${FORMAT_NAMES[item.converting]}…` : "Waiting…";
+    cell.append(text);
+    return;
   }
-
-  const remove = document.createElement("button");
-  remove.className = "icon-button";
-  remove.type = "button";
-  remove.innerHTML = REMOVE_ICON;
-  remove.setAttribute("aria-label", `Remove ${item.file.name}`);
-  remove.addEventListener("click", () => removeItem(item));
-  actions.appendChild(remove);
+  const formats = ["pdf", "docx", "hwpx"].filter((format) => item.outputs[format]);
+  if (formats.length) cell.insertAdjacentHTML("beforeend", DONE_ICON);
+  for (const format of formats) {
+    const link = document.createElement("a");
+    link.className = "download";
+    link.href = item.outputs[format];
+    link.download = `${stem}.${format}`;
+    link.textContent = FORMAT_NAMES[format];
+    link.title = `Download ${stem}.${format}`;
+    cell.append(link);
+  }
+  if (!formats.length && item.note) {
+    text.textContent = item.note;
+    cell.append(text);
+  }
 }
 
-function removeItem(item) {
-  Object.values(item.outputs).forEach((url) => URL.revokeObjectURL(url));
-  items.splice(items.indexOf(item), 1);
-  item.row.remove();
+function selectItem(item, event = {}) {
+  const extend = event.shiftKey && anchorItem && items.includes(anchorItem);
+  const toggle = event.metaKey || event.ctrlKey;
+  if (extend) {
+    const [start, end] = [items.indexOf(anchorItem), items.indexOf(item)].sort((a, b) => a - b);
+    items.forEach((other, index) => { other.selected = index >= start && index <= end; });
+  } else if (toggle) {
+    item.selected = !item.selected;
+    anchorItem = item;
+  } else {
+    items.forEach((other) => { other.selected = other === item; });
+    anchorItem = item;
+  }
+  items.forEach((other) => {
+    other.row.setAttribute("aria-selected", String(other.selected));
+    other.row.tabIndex = other === item ? 0 : -1;
+  });
+  cursorItem = item;
+  item.row.focus({ preventScroll: true });
+  item.row.scrollIntoView({ block: "nearest" });
+  updateChrome();
+}
+
+function removeSelected() {
+  const selected = items.filter((item) => item.selected);
+  if (!selected.length) return;
+  const nextIndex = Math.min(items.indexOf(selected[0]), items.length - selected.length - 1);
+  for (const item of selected) {
+    Object.values(item.outputs).forEach((url) => URL.revokeObjectURL(url));
+    items.splice(items.indexOf(item), 1);
+    item.row.remove();
+  }
+  if (items.length && nextIndex >= 0) selectItem(items[nextIndex]);
+  else content.focus();
   updateChrome();
 }
 
 function updateChrome() {
-  if (items.length && emptyList.parentNode) emptyList.remove();
-  if (!items.length && !emptyList.parentNode) fileList.appendChild(emptyList);
-  fileCount.textContent = items.length ? `${items.length} ${items.length === 1 ? "file" : "files"}` : "";
-  clearButton.hidden = items.length === 0;
-  const busy = items.some((item) => item.pending.size);
-  if (wasBusy && !busy && items.some((item) => Object.keys(item.outputs).length)) celebrate();
-  wasBusy = busy;
-  stage.classList.toggle("is-busy", busy);
-  const downloadable = items.reduce((total, item) => total + Object.keys(item.outputs).length, 0);
-  downloadAll.hidden = downloadable < 2 || busy;
+  emptyState.hidden = items.length > 0;
+  const converted = items.filter((item) => Object.keys(item.outputs).length).length;
+  const converting = items.filter((item) => item.pending.size).length;
+  const problems = items.filter((item) => item.error).length;
+  const parts = [];
+  if (items.length) parts.push(`${items.length} ${items.length === 1 ? "file" : "files"}`);
+  if (converting) parts.push(`${converting} converting`);
+  if (converted) parts.push(`${converted} converted`);
+  if (problems) parts.push(`${problems} can't be converted`);
+  statusBar.textContent = parts.length ? parts.join(", ") : "No files";
+  removeButton.disabled = !items.some((item) => item.selected);
+  downloadAllButton.disabled = converting > 0 || !fileRows.querySelector("a.download");
 }
 
 async function downloadEverything() {
-  for (const link of fileList.querySelectorAll("a.capsule")) {
+  for (const link of fileRows.querySelectorAll("a.download")) {
     link.click();
     await new Promise((resolve) => setTimeout(resolve, 250));
   }
 }
 
-document.getElementById("sheet").addEventListener("click", () => fileInput.click());
+function chooseFiles() { fileInput.click(); }
+
+document.querySelectorAll("[data-format-picker]").forEach((group) => {
+  group.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-format]");
+    if (button) setFormat(button.dataset.format);
+  });
+  group.addEventListener("keydown", (event) => {
+    if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) return;
+    event.preventDefault();
+    const buttons = [...group.querySelectorAll("[data-format]")];
+    const step = event.key === "ArrowUp" || event.key === "ArrowLeft" ? -1 : 1;
+    const index = (buttons.findIndex((button) => button.dataset.format === currentFormat) + step + buttons.length) % buttons.length;
+    setFormat(buttons[index].dataset.format);
+    buttons[index].focus();
+  });
+});
+
+document.getElementById("add-button").addEventListener("click", chooseFiles);
+document.getElementById("empty-add-button").addEventListener("click", chooseFiles);
+removeButton.addEventListener("click", removeSelected);
+downloadAllButton.addEventListener("click", downloadEverything);
 fileInput.addEventListener("change", () => {
   addFiles(fileInput.files);
   fileInput.value = "";
 });
-document.getElementById("download-all-button").addEventListener("click", downloadEverything);
-clearButton.addEventListener("click", () => {
-  [...items].forEach(removeItem);
-  queue.length = 0;
+
+content.addEventListener("mousedown", (event) => {
+  if (event.target.closest("tbody tr")) return;
+  items.forEach((item) => { item.selected = false; item.row.setAttribute("aria-selected", "false"); });
+  updateChrome();
 });
 
-formatControl.addEventListener("change", () => {
-  const index = [...formatControl.querySelectorAll("input")].findIndex((input) => input.checked);
-  formatControl.style.setProperty("--index", index);
-  items.forEach(requestOutput);
+document.addEventListener("keydown", (event) => {
+  const command = event.metaKey || event.ctrlKey;
+  if (command && event.key.toLowerCase() === "o") {
+    event.preventDefault();
+    chooseFiles();
+    return;
+  }
+  if (event.target.closest("input, [data-format-picker]")) return;
+  if (command && event.key.toLowerCase() === "a" && items.length) {
+    event.preventDefault();
+    items.forEach((item) => { item.selected = true; item.row.setAttribute("aria-selected", "true"); });
+    updateChrome();
+    return;
+  }
+  if ((event.key === "Delete" || event.key === "Backspace") && items.some((item) => item.selected)) {
+    event.preventDefault();
+    removeSelected();
+    return;
+  }
+  if ((event.key === "ArrowDown" || event.key === "ArrowUp") && items.length) {
+    event.preventDefault();
+    const current = items.indexOf(cursorItem);
+    const step = event.key === "ArrowDown" ? 1 : -1;
+    const index = current < 0 ? 0 : Math.max(0, Math.min(items.length - 1, current + step));
+    selectItem(items[index], { shiftKey: event.shiftKey && current >= 0 });
+  }
 });
 
 let dragDepth = 0;
 window.addEventListener("dragenter", (event) => {
   event.preventDefault();
   dragDepth++;
-  stage.classList.add("is-dragging");
+  content.classList.add("is-dragging");
 });
 window.addEventListener("dragleave", () => {
   dragDepth = Math.max(0, dragDepth - 1);
-  if (!dragDepth) stage.classList.remove("is-dragging");
+  if (!dragDepth) content.classList.remove("is-dragging");
 });
 window.addEventListener("dragover", (event) => event.preventDefault());
 window.addEventListener("drop", (event) => {
   event.preventDefault();
   dragDepth = 0;
-  stage.classList.remove("is-dragging");
+  content.classList.remove("is-dragging");
   if (event.dataTransfer?.files?.length) addFiles(event.dataTransfer.files);
 });
 
-new IntersectionObserver(([entry]) => {
-  document.getElementById("nav").classList.toggle("is-scrolled", !entry.isIntersecting);
-}, { rootMargin: "-52px 0px 0px 0px" }).observe(document.getElementById("large-title"));
-
+content.tabIndex = -1;
+setFormat("pdf");
 updateChrome();
 </script>
 </body>
