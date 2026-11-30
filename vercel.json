@@ -7,5 +7,7 @@
       "excludeFiles": "{tests/**,samples/**,**/__pycache__/**}"
     }
   },
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }]
+  "rewrites": [
+  { "source": "/(.*)", "destination": "/api/index?__path=/$1" }
+]
 }
