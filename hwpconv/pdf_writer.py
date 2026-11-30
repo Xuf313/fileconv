@@ -12,11 +12,12 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Image as FlowImage
 from reportlab.platypus import Paragraph as FlowParagraph
+from reportlab.platypus import PageBreak as FlowPageBreak
 from reportlab.platypus import SimpleDocTemplate, Spacer
 from reportlab.platypus import Table as FlowTable
 from reportlab.platypus import TableStyle
 
-from .model import Image, Paragraph, Table
+from .model import Image, PageBreak, Paragraph, Table
 
 FONT_FAMILY = "HwpBody"
 ALIGNMENTS = {"left": TA_LEFT, "right": TA_RIGHT, "center": TA_CENTER, "justify": TA_JUSTIFY}
@@ -157,6 +158,7 @@ def build_table(table, available_width, max_height):
     grid = [["" for _ in range(table.cols)] for _ in range(table.rows)]
     commands = [
         ("GRID", (0, 0), (-1, -1), 0.5, colors.black),
+        ("FONTNAME", (0, 0), (-1, -1), FONT_FAMILY),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
         ("TOPPADDING", (0, 0), (-1, -1), CELL_PADDING),
         ("BOTTOMPADDING", (0, 0), (-1, -1), CELL_PADDING),
@@ -187,6 +189,10 @@ def build_flowables(blocks, available_width, max_height):
         elif isinstance(block, Table) and block.rows and block.cols:
             flowables.append(build_table(block, available_width, max_height))
             flowables.append(Spacer(1, 4))
+        elif isinstance(block, PageBreak) and flowables:
+            flowables.append(FlowPageBreak())
+    while flowables and isinstance(flowables[-1], FlowPageBreak):
+        flowables.pop()
     return flowables
 
 
@@ -200,6 +206,7 @@ def write_pdf(document, output_path, font_path=None, bold_font_path=None):
         topMargin=document.margin_top,
         bottomMargin=document.margin_bottom,
         title=document.title,
+        initialFontName=FONT_FAMILY,
     )
     max_height = document.page_height - document.margin_top - document.margin_bottom - 12
     template.build(build_flowables(document.blocks, template.width, max_height))

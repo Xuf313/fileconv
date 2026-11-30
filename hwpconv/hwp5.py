@@ -4,7 +4,7 @@ import zlib
 import olefile
 
 from .images import normalize_image
-from .model import Cell, Document, Image, Paragraph, Run, Table
+from .model import Cell, Document, Image, PageBreak, Paragraph, Run, Table
 
 TAG_BIN_DATA = 18
 TAG_CHAR_SHAPE = 21
@@ -126,6 +126,9 @@ class Hwp5Reader:
         for section_name in self.section_names():
             for paragraph_record in build_tree(parse_records(self.stream(section_name))):
                 if paragraph_record.tag == TAG_PARA_HEADER:
+                    breaks_page = len(paragraph_record.payload) > 11 and paragraph_record.payload[11] & 0x04
+                    if breaks_page and self.document.blocks:
+                        self.document.blocks.append(PageBreak())
                     self.document.blocks.extend(self.convert_paragraph(paragraph_record))
         self.ole.close()
         return self.document

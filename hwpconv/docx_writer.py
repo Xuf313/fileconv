@@ -6,7 +6,7 @@ from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_LINE_SPACING
 from docx.oxml.ns import qn
 from docx.shared import Pt, RGBColor
 
-from .model import Image, Paragraph, Table
+from .model import Image, PageBreak, Paragraph, Table
 
 ALIGNMENTS = {"left": WD_ALIGN_PARAGRAPH.LEFT, "right": WD_ALIGN_PARAGRAPH.RIGHT,
               "center": WD_ALIGN_PARAGRAPH.CENTER, "justify": WD_ALIGN_PARAGRAPH.JUSTIFY}
@@ -85,6 +85,8 @@ class BlockWriter:
             elif isinstance(block, Table) and block.rows and block.cols:
                 self.reusable_paragraph = None
                 self.write_table(block)
+            elif isinstance(block, PageBreak) and hasattr(self.container, "add_page_break"):
+                self.container.add_page_break()
 
     def write_table(self, table):
         widths = table.column_widths(self.available_width)

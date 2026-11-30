@@ -5,7 +5,7 @@ from xml.sax.saxutils import escape
 
 from PIL import Image as PILImage
 
-from .model import Image, Paragraph, Table
+from .model import Image, PageBreak, Paragraph, Table
 
 HWPUNIT_PER_POINT = 100
 PARA_UNIT_PER_POINT = 200
@@ -260,8 +260,21 @@ class HwpxWriter:
         )
 
     def section_xml(self):
-        blocks = self.document.blocks or [Paragraph()]
-        body = [self.block_xml(block, self.document.body_width, first=index == 0) for index, block in enumerate(blocks)]
+        blocks = [block for block in self.document.blocks]
+        while blocks and isinstance(blocks[0], PageBreak):
+            blocks.pop(0)
+        blocks = blocks or [Paragraph()]
+        body = []
+        break_pending = False
+        for block in blocks:
+            if isinstance(block, PageBreak):
+                break_pending = True
+                continue
+            xml = self.block_xml(block, self.document.body_width, first=not body)
+            if break_pending:
+                xml = xml.replace('pageBreak="0"', 'pageBreak="1"', 1)
+                break_pending = False
+            body.append(xml)
         return XML_DECLARATION + f'<hs:sec {NAMESPACES}>' + "".join(body) + "</hs:sec>"
 
     def block_xml(self, block, available_width, first=False):

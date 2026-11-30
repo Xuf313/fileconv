@@ -5,7 +5,7 @@ from docx.table import Table as WordTable
 from docx.text.paragraph import Paragraph as WordParagraph
 
 from .images import normalize_image
-from .model import Cell, Document, Image, Paragraph, Run, Table
+from .model import Cell, Document, Image, PageBreak, Paragraph, Run, Table
 
 EMU_PER_POINT = 12700
 TWIPS_PER_POINT = 20
@@ -108,6 +108,8 @@ class DocxReader:
         line_spacing = self.paragraph_format_value(word_paragraph, "line_spacing")
         rule = self.paragraph_format_value(word_paragraph, "line_spacing_rule")
         images = []
+        break_before = bool(self.paragraph_format_value(word_paragraph, "page_break_before"))
+        break_after = False
 
         for item in word_paragraph.iter_inner_content():
             word_runs = item.runs if hasattr(item, "runs") else [item]
@@ -118,6 +120,11 @@ class DocxReader:
                         self.append_text(paragraph, child.text or "", style)
                     elif child.tag == qn("w:tab"):
                         self.append_text(paragraph, "\t", style)
+                    elif child.tag == qn("w:br") and child.get(qn("w:type")) == "page":
+                        if paragraph.runs:
+                            break_after = True
+                        else:
+                            break_before = True
                     elif child.tag in (qn("w:br"), qn("w:cr")):
                         self.append_text(paragraph, "\n", style)
                     elif child.tag == qn("w:drawing"):
@@ -127,7 +134,14 @@ class DocxReader:
             paragraph.line_spacing = max(1.0, line_spacing * WORD_TO_HWP_LINE_RATIO)
         elif line_spacing is not None and rule in (WD_LINE_SPACING.EXACTLY, WD_LINE_SPACING.AT_LEAST):
             paragraph.line_spacing = max(1.0, line_spacing.pt / paragraph.max_size)
-        return [paragraph] + images if paragraph.runs or not images else images
+        if (break_before or break_after) and not paragraph.runs and not images:
+            return [PageBreak()]
+        blocks = [paragraph] + images if paragraph.runs or not images else images
+        if break_before:
+            blocks.insert(0, PageBreak())
+        if break_after:
+            blocks.append(PageBreak())
+        return blocks
 
     def append_text(self, paragraph, text, style):
         if not text:

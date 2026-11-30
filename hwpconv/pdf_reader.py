@@ -1,7 +1,7 @@
 import pymupdf
 
 from .images import normalize_image
-from .model import Cell, Document, Image, Paragraph, Run, Table
+from .model import Cell, Document, Image, PageBreak, Paragraph, Run, Table
 
 LINE_TOLERANCE = 2.0
 MIN_IMAGE_SIZE = 12.0
@@ -162,6 +162,8 @@ class PdfReader:
                 if block["type"] == 0 and any(span["text"].strip() for line in block["lines"] for span in line["spans"]):
                     self.track_bounds(block["bbox"])
         for page in self.pdf:
+            if page.number:
+                self.document.blocks.append(PageBreak())
             self.document.blocks.extend(self.read_page(page))
         self.apply_margins()
         self.pdf.close()

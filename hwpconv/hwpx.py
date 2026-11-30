@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ElementTree
 
 from .hwp5 import HwpError
 from .images import normalize_image
-from .model import Cell, Document, Image, Paragraph, Run, Table
+from .model import Cell, Document, Image, PageBreak, Paragraph, Run, Table
 
 HWPUNIT_PER_POINT = 100.0
 PARA_UNIT_PER_POINT = 200.0
@@ -50,6 +50,8 @@ class HwpxReader:
         for section_path in section_paths:
             root = ElementTree.fromstring(self.archive.read(section_path))
             for paragraph in children_named(root, "p"):
+                if paragraph.get("pageBreak") == "1" and self.document.blocks:
+                    self.document.blocks.append(PageBreak())
                 self.document.blocks.extend(self.convert_paragraph(paragraph))
         self.archive.close()
         return self.document

@@ -69,7 +69,12 @@ class Table:
         return widths
 
 
-Block = Union[Paragraph, Image, Table]
+@dataclass
+class PageBreak:
+    pass
+
+
+Block = Union[Paragraph, Image, Table, PageBreak]
 
 
 @dataclass
