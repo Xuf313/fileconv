@@ -163,6 +163,39 @@ dialog::backdrop { background: #23261f59; }
 .ql-message.is-error { color: var(--error); }
 .ql-pages .spinner { margin: auto; }
 
+.tool-left { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.mode-group { display: grid; grid-template-columns: 1fr 1fr; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.mode-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 40px; padding: 0 16px; border: 0; border-radius: 8px; background: none; font-size: 14px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.mode-button:hover { color: var(--ink); }
+.mode-button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+.mode-button[aria-pressed="true"] svg { color: var(--lime); }
+body[data-mode="viewer"] .converter-only, body[data-mode="converter"] .viewer-only { display: none !important; }
+.viewer-head { display: flex; align-items: center; gap: 4px; padding: 8px 0; }
+.viewer-name { flex: 1; min-width: 0; margin: 0; padding-left: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; text-align: left; }
+.viewer-nav { display: flex; align-items: center; gap: 2px; }
+.viewer-count { font: 500 12px var(--font-mono); color: var(--muted); }
+.turn-left svg { transform: rotate(90deg); }
+.turn-right svg { transform: rotate(-90deg); }
+.viewer-frame { overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 14px; }
+.viewer-stage { height: min(55vh, 560px); overflow: auto; padding: 12px; outline: none; display: flex; flex-direction: column; }
+.viewer-stage img.page { display: block; margin: 0 auto; max-width: none; background: #fff; box-shadow: 0 1px 3px #30352818; }
+.viewer-stage.is-image { padding: 0; background: #fff conic-gradient(#efefe9 25%, transparent 0 50%, #efefe9 0 75%, transparent 0) 0 0 / 24px 24px; }
+.viewer-stage .fit { display: flex; align-items: center; justify-content: center; min-width: 100%; min-height: 100%; }
+.viewer-stage .fit img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.viewer-stage pre { margin: 0; flex: 1; padding: 20px; background: #fff; text-align: left; line-height: 1.625; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-mono); }
+.viewer-stage .spinner, .viewer-stage .ql-message { margin: auto; }
+.viewer-pager, .viewer-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 4px 12px; border-top: 1px solid var(--line); background: var(--card); }
+.viewer-pager { justify-content: center; }
+.viewer-bar { justify-content: space-between; }
+.viewer-bar > span { font-size: 12px; color: var(--muted); }
+.control { min-width: 36px; min-height: 36px; padding: 0 8px; border: 0; border-radius: 6px; background: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.control:hover { background: var(--surface); }
+.control:disabled { opacity: 0.35; cursor: default; }
+.zoom-group { display: flex; align-items: center; }
+.zoom-group .step { font-size: 18px; }
+.zoom-group #zoom-reset { width: 64px; font-size: 12px; }
+.viewer-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 12px; }
+
 @media (max-width: 900px) {
   .header-inner, .footer-inner { padding-inline: 16px; }
   main { padding-inline: 16px; padding-bottom: 48px; }
@@ -177,6 +210,8 @@ dialog::backdrop { background: #23261f59; }
   .shortcut-grid { grid-template-columns: 1fr; }
   .tool-bar { flex-wrap: wrap; }
   .device-tag { display: none; }
+  .tool-left { width: 100%; }
+  .mode-group { width: 100%; }
   .file-row { flex-wrap: wrap; gap: 8px; }
   .downloads { order: 5; max-width: none; width: 100%; justify-content: flex-start; padding-left: 52px; }
   .ql-bar { flex-wrap: wrap; }
@@ -192,7 +227,7 @@ dialog::backdrop { background: #23261f59; }
 }
 </style>
 </head>
-<body>
+<body data-mode="converter">
 <header class="header">
   <div class="header-inner">
     <a href="#" class="brand" aria-label="fileconv home">
@@ -209,15 +244,20 @@ dialog::backdrop { background: #23261f59; }
 <main>
   <div class="dots" aria-hidden="true"></div>
   <section class="intro" aria-labelledby="hero-title">
-    <div class="eyebrow"><i></i> THE NO-FUSS FILE CONVERTER</div>
-    <h1 id="hero-title">Same file. <span class="highlight">New format.</span></h1>
-    <p>Convert HWP, Word, PDF, PowerPoint, Excel, images, and web pages to any other format. No accounts needed.</p>
+    <div class="eyebrow"><i></i> THE NO-FUSS FILE <span id="eyebrow-word">CONVERTER</span></div>
+    <h1 id="hero-title"><span id="hero-lead">Same file.</span> <span class="highlight" id="hero-mark">New format.</span></h1>
+    <p id="hero-text">Convert HWP, Word, PDF, PowerPoint, Excel, images, and web pages to any other format. No accounts needed.</p>
   </section>
 
   <section class="converter" id="converter" aria-labelledby="converter-title">
     <h2 id="converter-title" class="sr-only">File converter</h2>
     <div class="tool-bar">
-      <label class="select-label" for="format-picker">Convert to
+      <div class="tool-left">
+      <div class="mode-group" role="group" aria-label="File tools">
+        <button class="mode-button" type="button" data-mode="converter" aria-pressed="true"><span data-icon="convert"></span> Converter</button>
+        <button class="mode-button" type="button" data-mode="viewer" aria-pressed="false"><span data-icon="eye"></span> File viewer</button>
+      </div>
+      <label class="select-label converter-only" for="format-picker">Convert to
         <span class="select-wrap">
           <select id="format-picker">
             <optgroup label="Documents">
@@ -245,6 +285,7 @@ dialog::backdrop { background: #23261f59; }
           <span data-icon="chevron" data-size="15"></span>
         </span>
       </label>
+      </div>
       <span class="device-tag" id="device-tag"><span data-icon="shield" data-size="14"></span> <span id="device-text">On-device</span></span>
     </div>
     <input class="sr-only" id="file-input" type="file" multiple tabindex="-1" aria-hidden="true"
@@ -268,9 +309,9 @@ dialog::backdrop { background: #23261f59; }
           <path d="M65.5 46h11m-4.5-4.5 4.5 4.5-4.5 4.5" stroke="#d9f589" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
         <h3 id="drop-title">Drop your files here</h3>
-        <p class="hint">or browse to select from your device</p>
+        <p class="hint" id="drop-hint">or browse to select from your device</p>
         <div class="drop-actions">
-          <button class="button" type="button" data-choose><span data-icon="upload" data-size="16"></span> Choose files</button>
+          <button class="button" type="button" data-choose><span data-icon="upload" data-size="16"></span> <span id="choose-text">Choose files</span></button>
           <button class="button outline" type="button" data-add-web><span data-icon="globe" data-size="16"></span> Add web page</button>
         </div>
         <p class="formats-line">HWP, Word, PDF, PowerPoint, Excel, images, Markdown, text <span aria-hidden="true">·</span> <span id="size-limit">Up to 200 MB per file</span></p>
@@ -281,14 +322,45 @@ dialog::backdrop { background: #23261f59; }
       </div>
     </div>
     <p class="notice" id="notice" role="alert" hidden></p>
-    <ul class="file-list" id="file-list" aria-label="Files"></ul>
-    <div class="list-footer" id="list-footer" hidden>
+    <div class="viewer-only" id="viewer" hidden>
+      <div class="viewer-head">
+        <p class="viewer-name" id="viewer-name" aria-live="polite"></p>
+        <div class="viewer-nav" id="viewer-nav">
+          <button class="icon-button turn-left" type="button" id="file-prev" aria-label="Previous file"><span data-icon="chevron"></span></button>
+          <span class="viewer-count" id="viewer-count"></span>
+          <button class="icon-button turn-right" type="button" id="file-next" aria-label="Next file"><span data-icon="chevron"></span></button>
+        </div>
+        <button class="icon-button" type="button" id="viewer-remove"><span data-icon="close"></span></button>
+      </div>
+      <div class="viewer-frame">
+        <div class="viewer-stage" id="viewer-stage" tabindex="0" aria-label="File preview"></div>
+        <div class="viewer-pager" id="viewer-pager">
+          <button class="control" type="button" id="page-prev">Previous</button>
+          <span id="page-label" aria-live="polite"></span>
+          <button class="control" type="button" id="page-next">Next</button>
+        </div>
+        <div class="viewer-bar">
+          <span id="viewer-meta"></span>
+          <div class="zoom-group" role="group" aria-label="Preview zoom">
+            <button class="control step" type="button" id="zoom-out" aria-label="Zoom out">−</button>
+            <button class="control" type="button" id="zoom-reset" title="Reset zoom">100%</button>
+            <button class="control step" type="button" id="zoom-in" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+      </div>
+      <div class="viewer-foot" id="viewer-foot">
+        <div class="tabs" id="viewer-tabs" role="tablist" aria-label="Version"></div>
+        <a class="button" id="viewer-save" hidden></a>
+      </div>
+    </div>
+    <ul class="file-list converter-only" id="file-list" aria-label="Files"></ul>
+    <div class="list-footer converter-only" id="list-footer" hidden>
       <span class="status-line" id="status-line" role="status"></span>
       <button class="button" type="button" id="save-all" hidden><span data-icon="download" data-size="16"></span> Download all</button>
     </div>
   </section>
 
-  <section class="shortcuts" aria-labelledby="popular-title">
+  <section class="shortcuts converter-only" aria-labelledby="popular-title">
     <div class="shortcuts-head">
       <h2 id="popular-title">Popular conversions</h2>
       <button class="text-button" type="button" data-info="formats">All formats <span data-icon="diagonal" data-size="14"></span></button>
@@ -332,6 +404,7 @@ dialog::backdrop { background: #23261f59; }
     <li>Drop files on the page or select <strong>Choose files</strong>. They convert right away.</li>
     <li>Select a format chip to download it, or <strong>Download all</strong>.</li>
     <li>Use the eye button to preview every page of the original and each converted version.</li>
+    <li>Select <strong>File viewer</strong> to open any of these files without converting. Use the arrows to browse files and pages.</li>
   </ol>
   <p id="info-privacy" hidden></p>
 </dialog>
@@ -370,6 +443,7 @@ dialog::backdrop { background: #23261f59; }
 const ICON_PATHS = {
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
   arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  convert: '<path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/>',
   diagonal: '<path d="M6 18 18 6M8 6h10v10"/>',
   upload: '<path d="M12 16V4m-5 5 5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>',
   shield: '<path d="M12 22s7-3 7-9V6l-7-3-7 3v7c0 6 7 9 7 9Z"/><path d="m9 12 2 2 4-4"/>',
@@ -453,6 +527,7 @@ const isSameFormat = (item, format) => SAME_EXTENSIONS[format].includes(item.ext
 
 function addFiles(fileCollection, baseUrl = null) {
   const rejected = new Set();
+  const added = [];
   for (const file of Array.from(fileCollection)) {
     const extension = extensionOf(file.name);
     if (!ACCEPTED.has(extension)) {
@@ -467,11 +542,18 @@ function addFiles(fileCollection, baseUrl = null) {
     item.element = buildRow(item);
     items.push(item);
     fileList.append(item.element);
-    requestOutput(item);
+    added.push(item);
+    if (mode === "converter") requestOutput(item);
   }
   showNotice([...rejected].join(" "));
   updateChrome();
   pump();
+  if (added.length) {
+    viewer.index = items.indexOf(added[0]);
+    viewer.version = "original";
+    viewer.page = 1;
+  }
+  renderViewer();
 }
 
 function buildRow(item) {
@@ -546,6 +628,7 @@ async function runConversion({ item, format }) {
     render(item);
     updateChrome();
     if (preview.item === item) renderTabs();
+    if (mode === "viewer" && items[viewer.index] === item) renderViewerTabs();
   }
 }
 
@@ -585,12 +668,17 @@ function render(item) {
 
 function removeItem(item) {
   Object.values(item.outputs).forEach((output) => URL.revokeObjectURL(output.url));
+  item.objectUrls?.forEach((url) => URL.revokeObjectURL(url));
   const index = items.indexOf(item);
   items.splice(index, 1);
   item.element.remove();
   const next = items[index] || items[index - 1];
-  (next ? next.element.querySelector('[data-role="preview"]') : document.querySelector("[data-choose]")).focus({ preventScroll: true });
+  if (mode === "converter") (next ? next.element.querySelector('[data-role="preview"]') : document.querySelector("[data-choose]")).focus({ preventScroll: true });
   updateChrome();
+  if (viewer.index >= index && viewer.index > 0) viewer.index--;
+  viewer.version = "original";
+  viewer.page = 1;
+  renderViewer();
 }
 
 function updateChrome() {
@@ -812,10 +900,222 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
+const MODE_TEXT = {
+  converter: { word: "CONVERTER", lead: "Same file.", mark: "New format.", text: "Convert HWP, Word, PDF, PowerPoint, Excel, images, and web pages to any other format. No accounts needed.", drop: "Drop your files here", hint: "or browse to select from your device", choose: "Choose files", title: "File converter" },
+  viewer: { word: "VIEWER", lead: "Take a", mark: "closer look.", text: "Open HWP, Word, PDF, PowerPoint, Excel, images, and web pages right here, without converting.", drop: "Drop files here to preview", hint: "or browse to open from your device", choose: "Open files", title: "File viewer" },
+};
+const IMAGE_EXTENSIONS = new Set(["jpg", "jpeg", "png", "gif", "bmp", "webp"]);
+const TEXT_EXTENSIONS = new Set(["txt", "md", "markdown"]);
+const TEXT_PAGE_LENGTH = 16000;
+const viewerElement = document.getElementById("viewer");
+const viewerStage = document.getElementById("viewer-stage");
+const viewerTabs = document.getElementById("viewer-tabs");
+const viewerSave = document.getElementById("viewer-save");
+const viewerMeta = document.getElementById("viewer-meta");
+const pageLabel = document.getElementById("page-label");
+const viewer = { index: 0, version: "original", page: 1, total: 1, zoom: 100, token: 0, dimensions: "" };
+let mode = "converter";
+
+function setMode(nextMode) {
+  mode = nextMode;
+  document.body.dataset.mode = mode;
+  document.querySelectorAll(".mode-button").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.mode === mode)));
+  const copy = MODE_TEXT[mode];
+  document.getElementById("eyebrow-word").textContent = copy.word;
+  document.getElementById("hero-lead").textContent = copy.lead;
+  document.getElementById("hero-mark").textContent = copy.mark;
+  document.getElementById("hero-text").textContent = copy.text;
+  document.getElementById("drop-title").textContent = copy.drop;
+  document.getElementById("drop-hint").textContent = copy.hint;
+  document.getElementById("choose-text").textContent = copy.choose;
+  document.getElementById("converter-title").textContent = copy.title;
+  if (mode === "converter") items.forEach(requestOutput);
+  renderViewer();
+}
+document.querySelectorAll(".mode-button").forEach((button) => button.addEventListener("click", () => setMode(button.dataset.mode)));
+
+function viewerVersions(item) {
+  return ["original", ...FORMAT_ORDER.filter((format) => item.outputs[format])];
+}
+
+function renderViewerTabs() {
+  const item = items[viewer.index];
+  if (!item) return;
+  const versions = viewerVersions(item);
+  if (!versions.includes(viewer.version)) viewer.version = "original";
+  viewerTabs.replaceChildren(...versions.map((version) => {
+    const tab = document.createElement("button");
+    tab.type = "button";
+    tab.setAttribute("role", "tab");
+    tab.dataset.version = version;
+    tab.textContent = version === "original" ? "Original" : FORMAT_NAMES[version];
+    tab.setAttribute("aria-selected", String(version === viewer.version));
+    return tab;
+  }));
+  document.getElementById("viewer-foot").hidden = versions.length < 2;
+  const output = item.outputs[viewer.version];
+  viewerSave.hidden = !output;
+  if (output) {
+    viewerSave.href = output.url;
+    viewerSave.download = `${stemOf(item.file.name)}.${output.extension}`;
+    viewerSave.innerHTML = `${icon("download", 16)} Download ${FORMAT_NAMES[viewer.version]}`;
+  }
+}
+
+function renderViewer() {
+  const item = items[viewer.index];
+  viewerElement.hidden = !item;
+  if (mode !== "viewer" || !item) return;
+  const { name } = versionSource(item, viewer.version);
+  document.getElementById("viewer-name").textContent = name;
+  document.getElementById("viewer-name").title = name;
+  document.getElementById("viewer-nav").hidden = items.length < 2;
+  document.getElementById("viewer-count").textContent = `${viewer.index + 1} / ${items.length}`;
+  document.getElementById("viewer-remove").setAttribute("aria-label", `Remove ${item.file.name}`);
+  renderViewerTabs();
+  loadViewerPage();
+}
+
+function updatePager() {
+  document.getElementById("viewer-pager").hidden = viewer.total < 2;
+  pageLabel.textContent = `Page ${viewer.page} of ${viewer.total}`;
+  document.getElementById("page-prev").disabled = viewer.page <= 1;
+  document.getElementById("page-next").disabled = viewer.page >= viewer.total;
+}
+
+function updateMeta(body) {
+  viewerMeta.textContent = (viewer.dimensions ? `${viewer.dimensions} · ` : "") + formatSize(body.size);
+}
+
+function applyZoom() {
+  document.getElementById("zoom-reset").textContent = `${viewer.zoom}%`;
+  document.getElementById("zoom-reset").setAttribute("aria-label", `Reset zoom, currently ${viewer.zoom}%`);
+  document.getElementById("zoom-out").disabled = viewer.zoom <= 50;
+  document.getElementById("zoom-in").disabled = viewer.zoom >= 300;
+  const page = viewerStage.querySelector("img.page");
+  if (page) page.style.width = `${viewer.zoom}%`;
+  const fit = viewerStage.querySelector(".fit");
+  if (fit) {
+    fit.style.width = fit.style.height = `${viewer.zoom}%`;
+    const image = fit.querySelector("img");
+    image.style.width = image.style.height = `${Math.min(100, viewer.zoom)}%`;
+  }
+  const textBlock = viewerStage.querySelector("pre");
+  if (textBlock) textBlock.style.fontSize = `${14 * viewer.zoom / 100}px`;
+}
+
+function showViewerError(message) {
+  const note = document.createElement("p");
+  note.className = "ql-message is-error";
+  note.setAttribute("role", "alert");
+  note.textContent = message;
+  viewerStage.replaceChildren(note);
+}
+
+async function loadViewerPage() {
+  const item = items[viewer.index];
+  const token = ++viewer.token;
+  const { body, name } = versionSource(item, viewer.version);
+  const extension = extensionOf(name);
+  viewer.dimensions = "";
+  viewerStage.classList.toggle("is-image", IMAGE_EXTENSIONS.has(extension));
+  viewerStage.scrollTo(0, 0);
+  updateMeta(body);
+  if (IMAGE_EXTENSIONS.has(extension)) {
+    viewer.total = 1;
+    updatePager();
+    item.objectUrls ??= new Map();
+    if (!item.objectUrls.has(body)) item.objectUrls.set(body, URL.createObjectURL(body));
+    const fit = document.createElement("div");
+    fit.className = "fit";
+    const image = document.createElement("img");
+    image.alt = name;
+    image.onload = () => {
+      viewer.dimensions = `${image.naturalWidth} × ${image.naturalHeight} px`;
+      updateMeta(body);
+    };
+    image.onerror = () => showViewerError("This image couldn't be shown. It may be damaged.");
+    image.src = item.objectUrls.get(body);
+    fit.append(image);
+    viewerStage.replaceChildren(fit);
+    applyZoom();
+    return;
+  }
+  viewerStage.innerHTML = SPINNER;
+  if (TEXT_EXTENSIONS.has(extension)) {
+    const content = await body.text();
+    if (token !== viewer.token) return;
+    viewer.total = Math.max(1, Math.ceil(content.length / TEXT_PAGE_LENGTH));
+    viewer.page = Math.min(viewer.page, viewer.total);
+    const textBlock = document.createElement("pre");
+    textBlock.textContent = content.slice((viewer.page - 1) * TEXT_PAGE_LENGTH, viewer.page * TEXT_PAGE_LENGTH) || "This file is empty.";
+    viewerStage.replaceChildren(textBlock);
+    updatePager();
+    applyZoom();
+    return;
+  }
+  updatePager();
+  try {
+    item.pageCache ??= new Map();
+    const cacheKey = `${viewer.version}:${viewer.page}`;
+    if (!item.pageCache.has(cacheKey)) {
+      const width = Math.min(2000, Math.round(viewerStage.clientWidth * (window.devicePixelRatio || 1) * 1.5));
+      item.pageCache.set(cacheKey, await fetchPages(item, viewer.version, viewer.page - 1, 1, width));
+    }
+    const batch = item.pageCache.get(cacheKey);
+    if (token !== viewer.token) return;
+    viewer.total = batch.pages;
+    const image = document.createElement("img");
+    image.className = "page";
+    image.alt = `Page ${viewer.page} of ${batch.pages}`;
+    image.src = batch.images[0];
+    viewerStage.replaceChildren(image);
+    updatePager();
+    applyZoom();
+  } catch (error) {
+    if (token !== viewer.token) return;
+    showViewerError(error instanceof TypeError ? stoppedMessage() : error.message);
+  }
+}
+
+function moveFile(step) {
+  viewer.index = (viewer.index + step + items.length) % items.length;
+  viewer.version = "original";
+  viewer.page = 1;
+  renderViewer();
+}
+function movePage(step) {
+  viewer.page = Math.min(viewer.total, Math.max(1, viewer.page + step));
+  loadViewerPage();
+}
+function setZoom(zoom) {
+  viewer.zoom = zoom;
+  applyZoom();
+}
+document.getElementById("file-prev").addEventListener("click", () => moveFile(-1));
+document.getElementById("file-next").addEventListener("click", () => moveFile(1));
+document.getElementById("page-prev").addEventListener("click", () => movePage(-1));
+document.getElementById("page-next").addEventListener("click", () => movePage(1));
+document.getElementById("zoom-out").addEventListener("click", () => setZoom(viewer.zoom - 25));
+document.getElementById("zoom-in").addEventListener("click", () => setZoom(viewer.zoom + 25));
+document.getElementById("zoom-reset").addEventListener("click", () => setZoom(100));
+document.getElementById("viewer-remove").addEventListener("click", () => removeItem(items[viewer.index]));
+viewerTabs.addEventListener("click", (event) => {
+  const tab = event.target.closest("[role=tab]");
+  if (!tab) return;
+  viewer.version = tab.dataset.version;
+  viewer.page = 1;
+  renderViewer();
+});
+viewerStage.addEventListener("keydown", (event) => {
+  if (event.key === "PageDown") { event.preventDefault(); movePage(1); }
+  if (event.key === "PageUp") { event.preventDefault(); movePage(-1); }
+});
+
 let dragDepth = 0;
 function setDragging(dragging) {
   dropZone.dataset.dragging = String(dragging);
-  document.getElementById("drop-title").textContent = dragging ? "Drop to add your files" : "Drop your files here";
+  document.getElementById("drop-title").textContent = dragging ? "Drop to add your files" : MODE_TEXT[mode].drop;
   document.getElementById("add-more-text").textContent = dragging ? "Drop to add files" : "Add more files";
 }
 window.addEventListener("dragenter", (event) => {
@@ -839,6 +1139,7 @@ const LOCAL_PRIVACY = "fileconv runs on this computer. Your files aren't uploade
 const HOSTED_PRIVACY = "Files are sent to the server only to be converted, and are deleted as soon as the result is sent back. Nothing is stored, and the file list is cleared when you reload or close the page.";
 document.getElementById("info-privacy").textContent = LOCAL_PRIVACY;
 setFormat(currentFormat);
+setMode("converter");
 fetch("/api/config").then((response) => response.json()).then((config) => {
   siteConfig = config;
   document.getElementById("size-limit").textContent = `Up to ${formatSize(config.maxBytes)} per file`;
