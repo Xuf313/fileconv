@@ -3,543 +3,411 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light dark">
-<title>HWP Converter</title>
+<title>fileconv</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  --bg: #f5f5f7;
-  --label: #1d1d1f;
-  --label-secondary: rgba(60, 60, 67, 0.6);
-  --label-tertiary: rgba(60, 60, 67, 0.3);
-  --separator: rgba(60, 60, 67, 0.18);
-  --fill: rgba(118, 118, 128, 0.12);
-  --fill-strong: rgba(118, 118, 128, 0.2);
-  --control: #ffffff;
-  --control-edge: rgba(0, 0, 0, 0.12);
-  --thumb: #ffffff;
-  --paper: #ffffff;
-  --paper-line: #ececf0;
-  --paper-heading: #d1d1d6;
-  --paper-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 8px 24px rgba(0, 0, 0, 0.07);
-  --paper-shadow-lifted: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 18px 40px rgba(0, 0, 0, 0.14);
-  --preview-filter: none;
-  --sheet: rgba(246, 246, 248, 0.92);
-  --sheet-shadow: 0 30px 80px rgba(0, 0, 0, 0.28), 0 0 0 0.5px rgba(0, 0, 0, 0.12);
-  --backdrop: rgba(0, 0, 0, 0.28);
-  --tint: #007aff;
-  --tint-soft: rgba(0, 122, 255, 0.08);
-  --ink: #d4372c;
-  --error: #ff3b30;
-  --focus: 0 0 0 4px rgba(0, 122, 255, 0.45);
-  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Apple SD Gothic Neo", "Segoe UI", system-ui, "Malgun Gothic", "Noto Sans KR", sans-serif;
-  --font-display: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Apple SD Gothic Neo", "Segoe UI", system-ui, "Malgun Gothic", "Noto Sans KR", sans-serif;
-  --spring: cubic-bezier(0.32, 0.72, 0, 1);
+  --paper: #f9f9f3;
+  --card: #fefefa;
+  --surface: #f3f5ea;
+  --ink: #23261f;
+  --muted: #545b4b;
+  --line: #dfe3d5;
+  --lime: #d9f589;
+  --olive: #536622;
+  --error: #8b321e;
+  --font-sans: "DM Sans", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "DM Sans", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "DM Mono", ui-monospace, monospace;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #161617;
-    --label: #f5f5f7;
-    --label-secondary: rgba(235, 235, 245, 0.6);
-    --label-tertiary: rgba(235, 235, 245, 0.3);
-    --separator: rgba(84, 84, 88, 0.6);
-    --fill: rgba(118, 118, 128, 0.24);
-    --fill-strong: rgba(118, 118, 128, 0.36);
-    --control: #3a3a3c;
-    --control-edge: rgba(255, 255, 255, 0.08);
-    --thumb: #636366;
-    --paper: #e9e9ec;
-    --paper-line: #d6d6da;
-    --paper-heading: #b9b9bf;
-    --paper-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-    --paper-shadow-lifted: 0 18px 40px rgba(0, 0, 0, 0.7);
-    --preview-filter: brightness(0.93);
-    --sheet: rgba(36, 36, 38, 0.92);
-    --sheet-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(255, 255, 255, 0.1);
-    --backdrop: rgba(0, 0, 0, 0.5);
-    --tint: #0a84ff;
-    --tint-soft: rgba(10, 132, 255, 0.12);
-    --ink: #e2473b;
-    --error: #ff453a;
-    --focus: 0 0 0 4px rgba(10, 132, 255, 0.55);
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #161617;
-  --label: #f5f5f7;
-  --label-secondary: rgba(235, 235, 245, 0.6);
-  --label-tertiary: rgba(235, 235, 245, 0.3);
-  --separator: rgba(84, 84, 88, 0.6);
-  --fill: rgba(118, 118, 128, 0.24);
-  --fill-strong: rgba(118, 118, 128, 0.36);
-  --control: #3a3a3c;
-  --control-edge: rgba(255, 255, 255, 0.08);
-  --thumb: #636366;
-  --paper: #e9e9ec;
-  --paper-line: #d6d6da;
-  --paper-heading: #b9b9bf;
-  --paper-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
-  --paper-shadow-lifted: 0 18px 40px rgba(0, 0, 0, 0.7);
-  --preview-filter: brightness(0.93);
-  --sheet: rgba(36, 36, 38, 0.92);
-  --sheet-shadow: 0 30px 80px rgba(0, 0, 0, 0.6), 0 0 0 0.5px rgba(255, 255, 255, 0.1);
-  --backdrop: rgba(0, 0, 0, 0.5);
-  --tint: #0a84ff;
-  --tint-soft: rgba(10, 132, 255, 0.12);
-  --ink: #e2473b;
-  --error: #ff453a;
-  --focus: 0 0 0 4px rgba(10, 132, 255, 0.55);
-}
-
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; }
-body {
-  margin: 0;
-  min-height: 100vh;
-  background: var(--bg);
-  color: var(--label);
-  font: 15px/20px var(--font);
-  letter-spacing: -0.24px;
-  -webkit-font-smoothing: antialiased;
-}
-button, input, select { font: inherit; color: inherit; letter-spacing: inherit; }
-button, select { cursor: pointer; }
-:focus-visible { outline: none; box-shadow: var(--focus); }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+html { -webkit-font-smoothing: antialiased; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--font-sans); overflow-x: clip; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; }
+button, input, select { font: inherit; color: inherit; }
+button:not(:disabled), select:not(:disabled) { cursor: pointer; }
+:where(a, button, input, select, [role="tab"]):focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+svg { display: block; flex: none; }
+[hidden] { display: none !important; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.app {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 40px max(24px, env(safe-area-inset-right)) 40px max(24px, env(safe-area-inset-left));
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
+.header { border-bottom: 1px solid #dfe3d5cc; background: var(--paper); }
+.header-inner, .footer-inner { max-width: 1280px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 40px; }
+.header-inner { min-height: 69px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; color: var(--ink); text-decoration: none; font-size: 23px; font-weight: 700; letter-spacing: -0.07em; }
+.brand-mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 8px; background: var(--ink); color: var(--lime); }
+.brand-dot { margin-left: -8px; color: var(--olive); }
+.nav { display: flex; align-items: center; gap: 24px; }
+.nav-link { min-height: 44px; padding: 0 8px; border: 0; border-radius: 6px; background: none; font-size: 14px; font-weight: 500; color: var(--muted); }
+.nav-link:hover { color: var(--ink); }
+.help-link { white-space: nowrap; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border: 1px solid var(--line); border-radius: 8px; background: #fdfdf8; font-size: 14px; font-weight: 600; }
+.help-link:hover { background: var(--surface); }
 
-.masthead {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-end;
-  gap: 20px 24px;
-  flex-wrap: wrap;
-  margin-bottom: 44px;
-}
-.masthead h1 { margin: 0; font: 700 34px/41px var(--font-display); letter-spacing: 0.37px; }
-.masthead p { margin: 4px 0 0; color: var(--label-secondary); }
-.controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.picker-label { font-size: 13px; color: var(--label-secondary); letter-spacing: -0.08px; }
+main { position: relative; isolation: isolate; flex: 1; padding: 0 32px 60px; }
+.dots { pointer-events: none; position: absolute; inset: 0 0 auto; height: 540px; z-index: -1; opacity: 0.45; background: radial-gradient(circle, #a3a990 1px, transparent 1px) 0 0 / 20px 20px; -webkit-mask-image: radial-gradient(ellipse at 50% 20%, #000 0%, transparent 72%); mask-image: radial-gradient(ellipse at 50% 20%, #000 0%, transparent 72%); }
+.intro { max-width: 800px; margin: 0 auto; padding-top: 52px; text-align: center; }
+.eyebrow { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 20px; padding: 6px 12px; border: 1px solid #d7ddc8; border-radius: 999px; background: #f2f5e9; font: 600 12px var(--font-mono); letter-spacing: 0.105em; color: #404b2c; }
+.eyebrow i, .footer-dot { width: 6px; height: 6px; border-radius: 50%; background: #637638; }
+.intro h1 { font-size: clamp(42px, 7.8vw, 86px); line-height: 0.99; font-weight: 700; letter-spacing: -0.085em; }
+.highlight { position: relative; isolation: isolate; display: inline-block; white-space: nowrap; padding: 0 0.085em; }
+.highlight::after { content: ""; position: absolute; inset: 18% 0 1%; z-index: -1; transform: rotate(-2deg); border-radius: 0.05em; background: var(--lime); }
+.intro p { max-width: 560px; margin: 24px auto 0; font-size: 17px; line-height: 1.625; color: var(--muted); }
 
-.popup {
-  appearance: none;
-  -webkit-appearance: none;
-  height: 32px;
-  padding: 0 32px 0 12px;
-  border: 0;
-  border-radius: 8px;
-  background-color: var(--control);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='14' viewBox='0 0 10 14'%3E%3Cpath d='M2 5l3-3 3 3M2 9l3 3 3-3' fill='none' stroke='%23007aff' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-  background-repeat: no-repeat;
-  background-position: right 11px center;
-  box-shadow: 0 0 0 0.5px var(--control-edge), 0 1px 2px rgba(0, 0, 0, 0.1);
-  font-size: 14px;
-  font-weight: 500;
-}
+.converter { max-width: 752px; margin: 36px auto 0; padding: 16px; border: 1px solid var(--line); border-radius: 22px; background: var(--card); box-shadow: 0 14px 32px -22px #333b3057, 0 2px 6px #30352809; }
+.tool-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding-bottom: 12px; }
+.select-label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; }
+.select-wrap { position: relative; }
+.select-wrap select { min-height: 44px; padding: 0 36px 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); appearance: none; -webkit-appearance: none; }
+.select-wrap svg { pointer-events: none; position: absolute; top: 50%; right: 10px; transform: translateY(-50%); }
+.device-tag { display: inline-flex; align-items: center; gap: 6px; margin-right: 4px; padding: 6px 10px; border-radius: 999px; background: #eef3e3; font-size: 12px; font-weight: 600; color: #40512b; }
 
-.filled-button, .plain-button {
-  display: inline-grid;
-  place-items: center;
-  height: 36px;
-  padding: 0 16px;
-  border: 0;
-  border-radius: 10px;
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-.filled-button { background: var(--tint); color: #ffffff; }
-.filled-button:hover { filter: brightness(1.08); }
-.filled-button:active { filter: brightness(0.9); }
-.plain-button { background: var(--fill); color: var(--tint); }
-.plain-button:hover { background: var(--fill-strong); }
-.plain-button[hidden], .filled-button[hidden] { display: none; }
+.drop-zone { border: 1px dashed #9da88c; border-radius: 14px; background: #f5f7ed; text-align: center; transition: background 0.15s, border-color 0.15s; }
+.drop-zone[data-empty="true"] { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 267px; padding: 20px 16px; }
+.drop-zone[data-empty="false"] { padding: 4px 12px; }
+#drop-compact { display: flex; flex-wrap: wrap; justify-content: center; }
+.drop-zone[data-dragging="true"] { border-color: #668129; background: #e8f3cd; }
+.drop-zone h3 { margin-top: 4px; font-size: 23px; line-height: 1.25; font-weight: 700; letter-spacing: -0.045em; }
+.drop-zone .hint { margin: 8px 0 0; font-size: 14px; color: var(--muted); }
+.drop-zone .formats-line { margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+.drop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 17px; }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 20px; border: 0; border-radius: 8px; background: var(--ink); color: #fff; font-size: 14px; font-weight: 600; text-decoration: none; transition: background 0.15s; }
+.button:hover { background: #3c4331; }
+.button:disabled { cursor: not-allowed; background: #505449; }
+.button.ghost { background: transparent; color: var(--ink); }
+.button.ghost:hover { background: #e6ecd9; }
+.button.outline { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.button.outline:hover { background: #edf0e5; }
+.button[hidden] { display: none; }
 
-.desk { flex: 1; }
-.papers {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
-  gap: 36px 32px;
-}
-.item { min-width: 0; }
-.paper {
-  position: relative;
-  aspect-ratio: 1 / 1.414;
-  border-radius: 4px;
-  background: var(--paper);
-  box-shadow: var(--paper-shadow);
-  overflow: hidden;
-  transition: transform 0.4s var(--spring), box-shadow 0.4s var(--spring), opacity 0.3s ease;
-}
-.item:hover .paper { box-shadow: var(--paper-shadow-lifted); }
-.open {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: none;
-  border-radius: 4px;
-}
-.open:focus-visible { box-shadow: inset var(--focus); }
-.lines { position: absolute; inset: 0; padding: 14% 12%; pointer-events: none; }
-.lines i { display: block; height: 3.5%; border-radius: 3px; background: var(--paper-line); margin-bottom: 6%; }
-.lines i:first-child { width: 62%; height: 5%; background: var(--paper-heading); margin-bottom: 10%; }
-.lines i:nth-child(4), .lines i:nth-child(7) { width: 70%; }
-.thumbnail { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; opacity: 0; filter: var(--preview-filter); transition: opacity 0.4s ease; pointer-events: none; }
-.has-thumbnail .thumbnail { opacity: 1; }
-.has-thumbnail .lines { display: none; }
-.thumbnail.is-landscape { object-fit: contain; object-position: center; }
-.is-working .paper, .is-waiting .paper { opacity: 0.6; }
-.is-error .paper { opacity: 0.45; }
-
-.seals { position: absolute; inset: 0; pointer-events: none; }
-.seal {
-  position: absolute;
-  aspect-ratio: 1;
-  color: var(--ink);
-  border-radius: 50%;
-  mix-blend-mode: multiply;
-  pointer-events: auto;
-  transform: rotate(var(--angle));
-  transition: transform 0.2s var(--spring);
-}
-.seal svg { display: block; width: 100%; height: 100%; }
-.seal:hover { transform: rotate(var(--angle)) scale(1.07); }
-.seal:active { transform: rotate(var(--angle)) scale(0.96); }
-.seal:focus-visible { box-shadow: var(--focus); }
-.seal.is-new { animation: stamp 0.42s var(--spring) both; }
-@keyframes stamp {
-  0% { opacity: 0; transform: rotate(var(--angle)) scale(1.9); }
-  55% { opacity: 0.95; transform: rotate(var(--angle)) scale(0.94); }
-  100% { opacity: 1; transform: rotate(var(--angle)) scale(1); }
-}
-.item.just-stamped .paper { animation: thud 0.42s ease both; }
-@keyframes thud { 50% { transform: translateY(2px) scale(0.985); } }
-
-.remove {
-  position: absolute;
-  top: 6px;
-  left: 6px;
-  z-index: 2;
-  width: 26px;
-  height: 26px;
-  display: grid;
-  place-items: center;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: rgba(60, 60, 67, 0.55);
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  color: #ffffff;
-  opacity: 0;
-  transition: opacity 0.15s ease;
-}
-.remove::after { content: ""; position: absolute; inset: -9px; }
-.remove svg { width: 10px; height: 10px; }
-.item:hover .remove, .remove:focus-visible { opacity: 1; }
-@media (hover: none) { .remove { opacity: 1; } }
-
-.spinner {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 28px;
-  height: 28px;
-  margin: -14px 0 0 -14px;
-  color: rgba(60, 60, 67, 0.7);
-  animation: spin 0.8s steps(8) infinite;
-  pointer-events: none;
-}
+.notice { margin: 12px 4px 0; font-size: 14px; font-weight: 500; color: var(--error); }
+.file-list { list-style: none; margin: 12px 0 0; padding: 0; max-height: 360px; overflow-y: auto; border: 1px solid var(--line); border-radius: 12px; }
+.file-list:empty { display: none; }
+.file-row { display: flex; align-items: center; gap: 12px; padding: 6px 12px; text-align: left; }
+.file-row + .file-row { border-top: 1px solid var(--line); }
+.icon-button { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 8px; background: none; color: var(--muted); transition: background 0.15s, color 0.15s; }
+.icon-button:hover { background: #edf0e5; color: var(--ink); }
+.icon-button.filled { background: var(--surface); }
+.file-text { flex: 1; min-width: 0; }
+.file-name { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 600; }
+.file-state { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+.file-row.is-error .file-state { color: var(--error); }
+.downloads { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px; max-width: 46%; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 10px; border: 1px solid #c9d2b4; border-radius: 999px; background: #f0f5e3; color: var(--ink); font-size: 12px; font-weight: 600; text-decoration: none; }
+.chip:hover { border-color: #87965e; background: var(--lime); }
+.spinner { width: 20px; height: 20px; color: var(--muted); animation: spin 0.8s steps(8) infinite; }
 @keyframes spin { to { transform: rotate(360deg); } }
+.list-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; }
+.list-footer:has(.button[hidden]) .status-line { margin-left: 0; }
+.status-line { font-size: 14px; color: var(--muted); }
 
-.name {
-  margin: 12px 0 0;
-  font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.state { margin: 2px 0 0; font-size: 13px; line-height: 18px; letter-spacing: -0.08px; color: var(--label-secondary); }
-.is-error .state { color: var(--error); }
+.shortcuts { max-width: 752px; margin: 31px auto 0; }
+.shortcuts-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.shortcuts h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.035em; }
+.text-button { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 4px; border: 0; border-radius: 6px; background: none; font-size: 14px; font-weight: 600; color: var(--muted); }
+.text-button:hover { color: var(--ink); }
+.shortcut-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.shortcut { display: flex; align-items: center; gap: 10px; min-height: 64px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); text-align: left; transition: background 0.15s, border-color 0.15s; }
+.shortcut:hover { border-color: #9ca77f; background: #f6f9ed; }
+.shortcut[aria-pressed="true"] { border-color: #87965e; background: #f0f5e3; }
+.shortcut-icon { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 7px; }
+.shortcut:nth-child(1) .shortcut-icon { background: #edf4d8; }
+.shortcut:nth-child(2) .shortcut-icon { background: #efeafb; }
+.shortcut:nth-child(3) .shortcut-icon { background: #f8eddf; }
+.shortcut-label { display: flex; flex: 1; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
+.shortcut-label svg, .shortcut > svg { color: var(--muted); }
 
-.add-tile { list-style: none; }
-.add-paper {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 1 / 1.414;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 12px;
-  border: 2px dashed var(--fill-strong);
-  border-radius: 4px;
-  background: none;
-  color: var(--label-secondary);
-  text-align: center;
-  font-size: 13px;
-  line-height: 18px;
-  transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.4s var(--spring);
-}
-.add-paper svg { width: 34px; height: 34px; }
-.add-paper:hover { border-color: var(--tint); color: var(--tint); }
-.desk.is-dragging .add-paper { border-style: solid; border-color: var(--tint); background: var(--tint-soft); color: var(--tint); transform: scale(1.03); }
-.desk.is-dragging .paper { transform: translateY(-4px); box-shadow: var(--paper-shadow-lifted); }
-.add-caption { margin: 12px 0 0; font-size: 13px; line-height: 18px; color: var(--label-secondary); }
+.footer { border-top: 1px solid var(--line); }
+.footer-inner { min-height: 62px; flex-wrap: wrap; padding: 4px 40px; }
+.footer-note { display: flex; align-items: center; gap: 8px; min-height: 36px; margin: 0; font-size: 14px; color: var(--muted); }
+.footer-links { display: flex; align-items: center; gap: 16px; }
+.footer-links a { font-size: 14px; font-weight: 600; color: var(--muted); text-decoration: none; }
+.footer-links a:hover { color: var(--ink); }
 
-.footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-top: 56px;
-  font-size: 13px;
-  line-height: 18px;
-  color: var(--label-secondary);
-}
-.footer p { margin: 0; max-width: 620px; }
+dialog { color: var(--ink); border: 1px solid var(--line); background: var(--card); padding: 0; box-shadow: 0 20px 25px -5px #0000001a, 0 8px 10px -6px #0000001a; }
+dialog::backdrop { background: #23261f59; }
+.info-dialog { width: calc(100% - 32px); max-width: 448px; border-radius: 20px; padding: 24px; }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.dialog-head h2 { font-size: 25px; font-weight: 700; letter-spacing: -0.045em; }
+.info-dialog p, .info-dialog li { font-size: 14px; line-height: 1.625; color: var(--muted); }
+.info-dialog p { margin: 0; }
+.format-table { list-style: none; margin: 16px 0; padding: 0; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+.format-table li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; padding: 10px 12px; }
+.format-table li + li { border-top: 1px solid var(--line); }
+.format-table strong { color: var(--ink); }
+.info-dialog ol { margin: 0; padding-left: 20px; }
+.info-dialog ol li + li { margin-top: 12px; }
+.info-dialog strong { color: var(--ink); }
+.web-dialog input { width: 100%; min-height: 44px; margin-top: 14px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); }
+.web-error { min-height: 20px; margin-top: 8px !important; color: var(--error) !important; }
+.dialog-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 8px; }
 
-dialog { color: var(--label); }
-dialog::backdrop { background: var(--backdrop); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
-
-.quicklook {
-  width: min(980px, calc(100vw - 32px));
-  height: min(900px, calc(100dvh - 32px));
-  max-width: none;
-  max-height: none;
-  padding: 0;
-  border: 0;
-  border-radius: 14px;
-  background: var(--sheet);
-  -webkit-backdrop-filter: saturate(180%) blur(30px);
-  backdrop-filter: saturate(180%) blur(30px);
-  box-shadow: var(--sheet-shadow);
-  overflow: hidden;
-}
-.quicklook[open] { display: flex; flex-direction: column; animation: sheet-in 0.32s var(--spring); }
-@keyframes sheet-in { from { opacity: 0; transform: scale(0.96); } }
-.ql-bar {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px 10px 18px;
-  border-bottom: 0.5px solid var(--separator);
-}
-.ql-title { min-width: 0; }
-.ql-title strong { display: block; font-size: 14px; line-height: 18px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ql-title span { display: block; font-size: 12px; line-height: 16px; color: var(--label-secondary); }
-.ql-actions { display: flex; justify-content: flex-end; gap: 8px; }
-.ql-actions .filled-button, .ql-actions .plain-button { height: 30px; padding: 0 14px; border-radius: 8px; font-size: 14px; }
-.tabs {
-  display: flex;
-  gap: 0;
-  padding: 2px;
-  border-radius: 9px;
-  background: var(--fill);
-  overflow-x: auto;
-  max-width: 100%;
-  scrollbar-width: none;
-}
-.tabs button {
-  flex: none;
-  min-width: 64px;
-  height: 28px;
-  padding: 0 12px;
-  border: 0;
-  border-radius: 7px;
-  background: none;
-  font-size: 13px;
-  font-weight: 500;
-}
-.tabs button[aria-selected="true"] { background: var(--thumb); box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12), 0 3px 1px rgba(0, 0, 0, 0.04); font-weight: 600; }
-.ql-pages {
-  position: relative;
-  flex: 1;
-  overflow: auto;
-  padding: 28px 24px 40px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 24px;
-  outline: none;
-}
+.quicklook { width: min(980px, calc(100vw - 32px)); height: min(900px, calc(100dvh - 32px)); max-width: none; max-height: none; border-radius: 22px; overflow: hidden; }
+.quicklook[open] { display: flex; flex-direction: column; }
+.ql-bar { display: flex; align-items: center; gap: 12px; padding: 10px 12px 10px 18px; border-bottom: 1px solid var(--line); }
+.ql-title { flex: 1; min-width: 0; }
+.ql-title strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.ql-title span { display: block; font-size: 12px; color: var(--muted); }
+.tabs { display: flex; padding: 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+.tabs[hidden] { display: none; }
+.tabs button { flex: none; min-height: 36px; padding: 0 14px; border: 0; border-radius: 8px; background: none; font-size: 14px; font-weight: 600; color: var(--muted); }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { background: var(--ink); color: #fff; }
+.ql-actions { display: flex; gap: 6px; }
+.ql-pages { flex: 1; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 28px 24px 40px; outline: none; background: var(--surface); }
 .ql-page { margin: 0; width: min(760px, 100%); }
-.ql-page img {
-  display: block;
-  width: 100%;
-  min-height: 160px;
-  background: #ffffff;
-  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 6px 20px rgba(0, 0, 0, 0.12);
-  filter: var(--preview-filter);
-}
-.ql-page figcaption { margin-top: 8px; text-align: center; font-size: 12px; color: var(--label-secondary); }
-.ql-message { margin: auto; max-width: 420px; text-align: center; color: var(--label-secondary); }
+.ql-page img { display: block; width: 100%; min-height: 160px; background: #fff; border: 1px solid var(--line); box-shadow: 0 14px 32px -22px #333b3057; }
+.ql-page figcaption { margin-top: 8px; text-align: center; font: 500 12px var(--font-mono); color: var(--muted); }
+.ql-message { margin: auto; max-width: 420px; text-align: center; color: var(--muted); }
 .ql-message.is-error { color: var(--error); }
-.ql-pages .spinner { position: static; margin: auto; }
+.ql-pages .spinner { margin: auto; }
 
-.alert {
-  width: min(360px, calc(100vw - 32px));
-  padding: 20px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--sheet);
-  -webkit-backdrop-filter: saturate(180%) blur(30px);
-  backdrop-filter: saturate(180%) blur(30px);
-  box-shadow: var(--sheet-shadow);
+@media (max-width: 900px) {
+  .header-inner, .footer-inner { padding-inline: 16px; }
+  main { padding-inline: 16px; padding-bottom: 48px; }
+  .intro { padding-top: 44px; }
+  .intro p { font-size: 15px; }
+  .converter { padding: 12px; margin-top: 32px; }
 }
-.alert h2 { margin: 0 0 4px; font-size: 17px; line-height: 22px; font-weight: 600; }
-.alert p { margin: 0 0 14px; font-size: 13px; line-height: 18px; color: var(--label-secondary); }
-.alert input {
-  width: 100%;
-  height: 34px;
-  padding: 0 10px;
-  border: 0;
-  border-radius: 8px;
-  background: var(--control);
-  box-shadow: 0 0 0 0.5px var(--control-edge), inset 0 1px 2px rgba(0, 0, 0, 0.06);
-}
-.alert .alert-error { margin: 8px 0 0; color: var(--error); font-size: 13px; min-height: 18px; }
-.alert .alert-buttons { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
-.alert .alert-buttons button { height: 32px; border-radius: 8px; font-size: 14px; }
-
-@media (max-width: 720px) {
-  .app { padding-top: 24px; }
-  .masthead { margin-bottom: 28px; }
-  .masthead h1 { font-size: 30px; line-height: 36px; }
-  .controls { width: 100%; }
-  .popup { flex: 1; }
-  .papers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; }
-  .ql-bar { grid-template-columns: 1fr auto; }
-  .ql-bar .tabs { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+@media (max-width: 640px) {
+  .nav { gap: 4px; }
+  .nav-link { display: none; }
+  .help-link .diagonal { display: none; }
+  .shortcut-grid { grid-template-columns: 1fr; }
+  .tool-bar { flex-wrap: wrap; }
+  .device-tag { display: none; }
+  .file-row { flex-wrap: wrap; gap: 8px; }
+  .downloads { order: 5; max-width: none; width: 100%; justify-content: flex-start; padding-left: 52px; }
+  .ql-bar { flex-wrap: wrap; }
+  .ql-bar .tabs { order: 3; width: 100%; }
   .ql-pages { padding: 16px 12px 28px; }
 }
-
+@media (max-width: 370px) {
+  .brand { font-size: 19px; gap: 8px; }
+  .nav-link, .help-link { font-size: 12px; padding-inline: 6px; }
+}
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition: none !important; }
-  .seal.is-new, .item.just-stamped .paper, .quicklook[open] { animation: none; }
-  .spinner { animation-duration: 1.6s; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 </style>
 </head>
 <body>
-<div class="app">
-  <header class="masthead">
-    <div>
-      <h1>HWP Converter</h1>
-      <p>Convert documents to any format. Click a page to preview it, or a seal to save.</p>
-    </div>
-    <div class="controls">
-      <label class="picker-label" for="format-picker">Convert to</label>
-      <select class="popup" id="format-picker">
-        <optgroup label="Documents">
-          <option value="pdf" selected>PDF</option>
-          <option value="docx">Word</option>
-          <option value="hwpx">HWP</option>
-        </optgroup>
-        <optgroup label="Office">
-          <option value="pptx">PowerPoint</option>
-          <option value="xlsx">Excel</option>
-        </optgroup>
-        <optgroup label="Images">
-          <option value="jpg">JPG</option>
-          <option value="png">PNG</option>
-        </optgroup>
-        <optgroup label="Web and text">
-          <option value="html">Web Page</option>
-          <option value="md">Markdown</option>
-          <option value="txt">Plain Text</option>
-        </optgroup>
-        <optgroup label="Archiving">
-          <option value="pdfa">PDF/A</option>
-        </optgroup>
-      </select>
-      <button class="plain-button" id="add-web-button" type="button">Add Web Page…</button>
-      <button class="filled-button" id="add-button" type="button">Add Files…</button>
-    </div>
-  </header>
+<header class="header">
+  <div class="header-inner">
+    <a href="#" class="brand" aria-label="fileconv home">
+      <span class="brand-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15m-4-4 4 4-4 4M20 16H5m4-4-4 4 4 4"/></svg></span>
+      fileconv<span class="brand-dot">.</span>
+    </a>
+    <nav class="nav" aria-label="Main navigation">
+      <button class="nav-link" type="button" data-info="formats">Formats</button>
+      <button class="help-link" type="button" data-info="help">How it works <span class="diagonal" data-icon="diagonal" data-size="14"></span></button>
+    </nav>
+  </div>
+</header>
 
-  <main class="desk" id="desk">
-    <ul class="papers" id="papers" aria-label="Documents">
-      <li class="add-tile" id="add-tile">
-        <button class="add-paper" id="add-paper" type="button">
-          <svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M17 7v20M7 17h20"/></svg>
-          Drop files here
-        </button>
-        <p class="add-caption" id="add-caption">HWP, Word, PDF, PowerPoint, Excel, images, web pages, Markdown, or text.</p>
-      </li>
-    </ul>
-    <input class="visually-hidden" id="file-input" type="file" multiple tabindex="-1" aria-hidden="true"
+<main>
+  <div class="dots" aria-hidden="true"></div>
+  <section class="intro" aria-labelledby="hero-title">
+    <div class="eyebrow"><i></i> THE NO-FUSS FILE CONVERTER</div>
+    <h1 id="hero-title">Same file. <span class="highlight">New format.</span></h1>
+    <p>Convert HWP, Word, PDF, PowerPoint, Excel, images, and web pages to any other format. No accounts needed.</p>
+  </section>
+
+  <section class="converter" id="converter" aria-labelledby="converter-title">
+    <h2 id="converter-title" class="sr-only">File converter</h2>
+    <div class="tool-bar">
+      <label class="select-label" for="format-picker">Convert to
+        <span class="select-wrap">
+          <select id="format-picker">
+            <optgroup label="Documents">
+              <option value="pdf" selected>PDF</option>
+              <option value="docx">Word</option>
+              <option value="hwpx">HWP</option>
+            </optgroup>
+            <optgroup label="Office">
+              <option value="pptx">PowerPoint</option>
+              <option value="xlsx">Excel</option>
+            </optgroup>
+            <optgroup label="Images">
+              <option value="jpg">JPG</option>
+              <option value="png">PNG</option>
+            </optgroup>
+            <optgroup label="Web and text">
+              <option value="html">Web Page</option>
+              <option value="md">Markdown</option>
+              <option value="txt">Plain Text</option>
+            </optgroup>
+            <optgroup label="Archiving">
+              <option value="pdfa">PDF/A</option>
+            </optgroup>
+          </select>
+          <span data-icon="chevron" data-size="15"></span>
+        </span>
+      </label>
+      <span class="device-tag" id="device-tag"><span data-icon="shield" data-size="14"></span> <span id="device-text">On-device</span></span>
+    </div>
+    <input class="sr-only" id="file-input" type="file" multiple tabindex="-1" aria-hidden="true"
       accept=".hwp,.hwpx,.docx,.pdf,.pptx,.xlsx,.jpg,.jpeg,.png,.gif,.bmp,.webp,.tif,.tiff,.html,.htm,.md,.markdown,.txt">
-  </main>
+    <div class="drop-zone" id="drop-zone" data-empty="true" data-dragging="false">
+      <div id="drop-empty">
+        <svg width="142" height="84" viewBox="0 0 142 84" fill="none" aria-hidden="true" style="margin:0 auto">
+          <path d="M8 46h8m-4-4v8m115-34h10m-5-5v10M113 72h6m-3-3v6" stroke="#859255" stroke-linecap="round"/>
+          <path d="M19 65h4m-2-2v4M58 9h6m-3-3v6" stroke="#a1ad76" stroke-linecap="round"/>
+          <g transform="rotate(-13 44 43)">
+            <path d="M26 18h23l13 13v35a4 4 0 0 1-4 4H26a4 4 0 0 1-4-4V22a4 4 0 0 1 4-4Z" fill="#fcfcf5" stroke="#242820" stroke-width="1.4"/>
+            <path d="M49 18v10a3 3 0 0 0 3 3h10" stroke="#242820" stroke-width="1.4"/>
+            <path d="M31 47h20m-20 7h13" stroke="#7d856e" stroke-width="1.4" stroke-linecap="round"/>
+          </g>
+          <g transform="rotate(12 99 43)">
+            <path d="M86 16h23l13 13v35a4 4 0 0 1-4 4H86a4 4 0 0 1-4-4V20a4 4 0 0 1 4-4Z" fill="#d9f589" stroke="#242820" stroke-width="1.4"/>
+            <path d="M109 16v10a3 3 0 0 0 3 3h10" stroke="#242820" stroke-width="1.4"/>
+            <path d="M93 50l5 5 11-12" stroke="#242820" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+          </g>
+          <circle cx="71" cy="46" r="13" fill="#262922"/>
+          <path d="M65.5 46h11m-4.5-4.5 4.5 4.5-4.5 4.5" stroke="#d9f589" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <h3 id="drop-title">Drop your files here</h3>
+        <p class="hint">or browse to select from your device</p>
+        <div class="drop-actions">
+          <button class="button" type="button" data-choose><span data-icon="upload" data-size="16"></span> Choose files</button>
+          <button class="button outline" type="button" data-add-web><span data-icon="globe" data-size="16"></span> Add web page</button>
+        </div>
+        <p class="formats-line">HWP, Word, PDF, PowerPoint, Excel, images, Markdown, text <span aria-hidden="true">·</span> <span id="size-limit">Up to 200 MB per file</span></p>
+      </div>
+      <div id="drop-compact" hidden>
+        <button class="button ghost" type="button" data-choose><span data-icon="upload" data-size="16"></span> <span id="add-more-text">Add more files</span></button>
+        <button class="button ghost" type="button" data-add-web><span data-icon="globe" data-size="16"></span> Add web page</button>
+      </div>
+    </div>
+    <p class="notice" id="notice" role="alert" hidden></p>
+    <ul class="file-list" id="file-list" aria-label="Files"></ul>
+    <div class="list-footer" id="list-footer" hidden>
+      <span class="status-line" id="status-line" role="status"></span>
+      <button class="button" type="button" id="save-all" hidden><span data-icon="download" data-size="16"></span> Download all</button>
+    </div>
+  </section>
 
-  <footer class="footer">
-    <p id="footer-note">Files are converted on this computer and never leave it. HWP files are saved as .hwpx, which Hancom Office opens directly. Documents with several pages save as a .zip of images.</p>
-    <button class="plain-button" id="save-all" type="button" hidden>Save All</button>
-  </footer>
-</div>
+  <section class="shortcuts" aria-labelledby="popular-title">
+    <div class="shortcuts-head">
+      <h2 id="popular-title">Popular conversions</h2>
+      <button class="text-button" type="button" data-info="formats">All formats <span data-icon="diagonal" data-size="14"></span></button>
+    </div>
+    <div class="shortcut-grid">
+      <button class="shortcut" type="button" data-target="pdf" aria-pressed="false"><span class="shortcut-icon"><span data-icon="file" data-size="16"></span></span><span class="shortcut-label">HWP <span data-icon="arrow" data-size="14"></span> PDF</span><span data-icon="diagonal" data-size="15"></span></button>
+      <button class="shortcut" type="button" data-target="docx" aria-pressed="false"><span class="shortcut-icon"><span data-icon="file" data-size="16"></span></span><span class="shortcut-label">PDF <span data-icon="arrow" data-size="14"></span> Word</span><span data-icon="diagonal" data-size="15"></span></button>
+      <button class="shortcut" type="button" data-target="hwpx" aria-pressed="false"><span class="shortcut-icon"><span data-icon="file" data-size="16"></span></span><span class="shortcut-label">Word <span data-icon="arrow" data-size="14"></span> HWP</span><span data-icon="diagonal" data-size="15"></span></button>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="footer-inner">
+    <p class="footer-note"><span class="footer-dot"></span> <span id="footer-text">Your files never leave this computer.</span></p>
+    <div class="footer-links">
+      <a id="source-link" href="https://github.com/Xuf313/fileconv" hidden>Source code</a>
+      <button class="text-button" type="button" data-info="privacy">Privacy</button>
+    </div>
+  </div>
+</footer>
+
+<dialog class="info-dialog" id="info-dialog" aria-labelledby="info-title">
+  <div class="dialog-head">
+    <h2 id="info-title"></h2>
+    <button class="icon-button" type="button" data-close aria-label="Close dialog"><span data-icon="close"></span></button>
+  </div>
+  <div id="info-formats" hidden>
+    <p>Any of these can be converted to any other.</p>
+    <ul class="format-table">
+      <li><strong>HWP, HWPX</strong><span>Hangul documents (saved as .hwpx)</span></li>
+      <li><strong>Word, PDF, PDF/A</strong><span>Documents and archiving</span></li>
+      <li><strong>PowerPoint, Excel</strong><span>Slides and spreadsheets</span></li>
+      <li><strong>JPG, PNG</strong><span>One image per page</span></li>
+      <li><strong>Web page, Markdown, text</strong><span>Including pages by address</span></li>
+    </ul>
+    <p>Documents with several pages save as a .zip of images. Old .doc, .ppt and .xls files need to be saved in the newer format first.</p>
+  </div>
+  <ol id="info-help" hidden>
+    <li>Pick a format from <strong>Convert to</strong>.</li>
+    <li>Drop files on the page or select <strong>Choose files</strong>. They convert right away.</li>
+    <li>Select a format chip to download it, or <strong>Download all</strong>.</li>
+    <li>Use the eye button to preview every page of the original and each converted version.</li>
+  </ol>
+  <p id="info-privacy" hidden></p>
+</dialog>
+
+<dialog class="info-dialog web-dialog" id="web-dialog" aria-labelledby="web-title">
+  <form id="web-form" method="dialog">
+    <div class="dialog-head">
+      <h2 id="web-title">Add web page</h2>
+      <button class="icon-button" type="button" data-close aria-label="Close dialog"><span data-icon="close"></span></button>
+    </div>
+    <p>Enter the address of the page you want to convert.</p>
+    <input id="web-url" type="url" inputmode="url" placeholder="https://example.com" autocomplete="url" required>
+    <p class="web-error" id="web-error" aria-live="polite"></p>
+    <div class="dialog-buttons">
+      <button class="button outline" type="button" data-close>Cancel</button>
+      <button class="button" type="submit" id="web-add">Add page</button>
+    </div>
+  </form>
+</dialog>
 
 <dialog class="quicklook" id="quicklook" aria-labelledby="ql-name">
   <header class="ql-bar">
     <div class="ql-title"><strong id="ql-name"></strong><span id="ql-meta"></span></div>
     <div class="tabs" id="ql-tabs" role="tablist" aria-label="Version"></div>
     <div class="ql-actions">
-      <a class="filled-button" id="ql-save" hidden>Save</a>
-      <button class="plain-button" id="ql-close" type="button">Done</button>
+      <a class="button" id="ql-save" hidden></a>
+      <button class="icon-button" type="button" data-close aria-label="Close preview"><span data-icon="close"></span></button>
     </div>
   </header>
   <div class="ql-pages" id="ql-pages" role="tabpanel" tabindex="-1"></div>
 </dialog>
 
-<dialog class="alert" id="web-dialog" aria-labelledby="web-title">
-  <form method="dialog" id="web-form">
-    <h2 id="web-title">Add Web Page</h2>
-    <p>Enter the address of the page you want to convert.</p>
-    <input id="web-url" type="url" inputmode="url" placeholder="https://example.com" autocomplete="url" required>
-    <p class="alert-error" id="web-error" aria-live="polite"></p>
-    <div class="alert-buttons">
-      <button class="plain-button" type="button" id="web-cancel">Cancel</button>
-      <button class="filled-button" type="submit" id="web-add">Add</button>
-    </div>
-  </form>
-</dialog>
-
-<p class="visually-hidden" id="announcer" aria-live="polite"></p>
+<p class="sr-only" id="announcer" aria-live="polite"></p>
 
 <script>
+const ICON_PATHS = {
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>',
+  arrow: '<path d="M4 12h15m-6-6 6 6-6 6"/>',
+  diagonal: '<path d="M6 18 18 6M8 6h10v10"/>',
+  upload: '<path d="M12 16V4m-5 5 5-5 5 5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/>',
+  shield: '<path d="M12 22s7-3 7-9V6l-7-3-7 3v7c0 6 7 9 7 9Z"/><path d="m9 12 2 2 4-4"/>',
+  file: '<path d="M13 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10Z"/><path d="M13 3v7h7M8 15h8m-8 3h5"/>',
+  close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  download: '<path d="M12 4v12m-5-5 5 5 5-5M4 16v4h16v-4"/>',
+  chevron: '<path d="m6 9 6 6 6-6"/>',
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3Z"/>',
+};
+function icon(name, size = 18) {
+  return `<svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON_PATHS[name]}</svg>`;
+}
+document.querySelectorAll("[data-icon]").forEach((slot) => {
+  slot.outerHTML = icon(slot.dataset.icon, Number(slot.dataset.size || 18));
+});
+
 const FORMAT_NAMES = { pdf: "PDF", pdfa: "PDF/A", docx: "Word", hwpx: "HWP", pptx: "PowerPoint", xlsx: "Excel", jpg: "JPG", png: "PNG", html: "Web Page", md: "Markdown", txt: "Plain Text" };
-const SEAL_LABELS = { pdf: "PDF", pdfa: "PDF/A", docx: "WORD", hwpx: "HWP", pptx: "PPT", xlsx: "XLS", jpg: "JPG", png: "PNG", html: "HTML", md: "MD", txt: "TXT" };
 const FORMAT_ORDER = ["pdf", "pdfa", "docx", "hwpx", "pptx", "xlsx", "jpg", "png", "html", "md", "txt"];
 const SAME_EXTENSIONS = { pdf: ["pdf"], docx: ["docx"], hwpx: ["hwp", "hwpx"], pptx: ["pptx"], xlsx: ["xlsx"], jpg: ["jpg", "jpeg"], png: ["png"], html: ["html", "htm"], md: ["md", "markdown"], txt: ["txt"], pdfa: [] };
 const ACCEPTED = new Set(["hwp", "hwpx", "docx", "pdf", "pptx", "xlsx", "jpg", "jpeg", "png", "gif", "bmp", "webp", "tif", "tiff", "html", "htm", "md", "markdown", "txt"]);
 const MAX_PARALLEL = 2;
-const THUMBNAIL_WIDTH = 360;
 const PAGE_BATCH = 3;
-let pageObserver = null;
-let siteConfig = { hosted: false, maxBytes: Infinity, sourceUrl: "" };
+const LOCAL_STOPPED = "The converter has stopped. Start it again with hwpconv-app.";
+const HOSTED_STOPPED = "The converter couldn't be reached. Check your internet connection and try again.";
 const listFormat = new Intl.ListFormat("en", { style: "long", type: "conjunction" });
 
-const papers = document.getElementById("papers");
-const addTile = document.getElementById("add-tile");
-const desk = document.getElementById("desk");
 const fileInput = document.getElementById("file-input");
+const dropZone = document.getElementById("drop-zone");
+const dropEmpty = document.getElementById("drop-empty");
+const dropCompact = document.getElementById("drop-compact");
+const fileList = document.getElementById("file-list");
+const listFooter = document.getElementById("list-footer");
+const statusLine = document.getElementById("status-line");
 const saveAll = document.getElementById("save-all");
 const picker = document.getElementById("format-picker");
+const notice = document.getElementById("notice");
 const announcer = document.getElementById("announcer");
+const infoDialog = document.getElementById("info-dialog");
 const quicklook = document.getElementById("quicklook");
 const qlName = document.getElementById("ql-name");
 const qlMeta = document.getElementById("ql-meta");
@@ -552,43 +420,23 @@ const webError = document.getElementById("web-error");
 
 const items = [];
 const jobs = [];
-const backgroundJobs = [];
 let activeJobs = 0;
-let currentFormat = "pdf";
+let currentFormat = picker.value;
 let preview = { item: null, version: "original", token: 0 };
+let pageObserver = null;
+let siteConfig = { hosted: false, maxBytes: Infinity, sourceUrl: "" };
 
-const REMOVE_ICON = '<svg viewBox="0 0 10 10" aria-hidden="true"><path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>';
 const SPINNER = '<svg class="spinner" viewBox="0 0 28 28" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">' +
   Array.from({ length: 8 }, (_, index) => `<line x1="14" y1="3" x2="14" y2="8" transform="rotate(${index * 45} 14 14)" opacity="${(index + 1) / 8}"/>`).join("") + "</svg>";
 
-function sealSvg(label) {
-  const size = label.length > 4 ? 13 : label.length > 3 ? 15 : 19;
-  return `<svg viewBox="0 0 74 74" aria-hidden="true"><circle cx="37" cy="37" r="34" fill="none" stroke="currentColor" stroke-width="3.4"/><circle cx="37" cy="37" r="28.5" fill="none" stroke="currentColor" stroke-width="1.2"/><text x="37" y="${37 + size * 0.36}" text-anchor="middle" fill="currentColor" font-family="-apple-system, 'Helvetica Neue', Arial, sans-serif" font-weight="800" font-size="${size}" letter-spacing="0.5">${label}</text></svg>`;
-}
-
-function sealPlacement(index, count) {
-  if (count <= 2) {
-    return [{ right: 5, bottom: 5, width: 42 }, { right: 51, bottom: 7, width: 42 }][index];
-  }
-  const width = count <= 6 ? 31 : 27;
-  const column = index % 3;
-  const row = Math.floor(index / 3);
-  return { right: 3 + column * (width + 2), bottom: 4 + row * (width * 0.72), width };
-}
-
-function angleFor(text) {
-  let hash = 0;
-  for (const char of text) hash = (hash * 31 + char.codePointAt(0)) >>> 0;
-  return (hash % 25) - 14;
-}
-
 const extensionOf = (name) => (name.match(/\.([^.]+)$/)?.[1] || "").toLowerCase();
 const stemOf = (name) => name.replace(/\.[^.]+$/, "");
+const stoppedMessage = () => (siteConfig.hosted ? HOSTED_STOPPED : LOCAL_STOPPED);
 
 function formatSize(bytes) {
   if (bytes < 1024) return `${bytes} bytes`;
-  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
-  return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+  if (bytes < 1024 * 1024) return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  return `${Number((bytes / 1024 / 1024).toFixed(1))} MB`;
 }
 
 function announce(message) {
@@ -596,62 +444,62 @@ function announce(message) {
   requestAnimationFrame(() => { announcer.textContent = message; });
 }
 
-function isSameFormat(item, format) {
-  return SAME_EXTENSIONS[format].includes(item.extension);
+function showNotice(message) {
+  notice.textContent = message;
+  notice.hidden = !message;
 }
 
+const isSameFormat = (item, format) => SAME_EXTENSIONS[format].includes(item.extension);
+
 function addFiles(fileCollection, baseUrl = null) {
+  const rejected = new Set();
   for (const file of Array.from(fileCollection)) {
     const extension = extensionOf(file.name);
-    const item = { file, extension, baseUrl, supported: ACCEPTED.has(extension), outputs: {}, pending: new Set(), converting: null, error: null, pageCounts: {}, fresh: null };
-    item.element = buildElement(item);
-    items.push(item);
-    papers.insertBefore(item.element, addTile);
-    if (!item.supported) {
-      item.error = "This file type can't be converted.";
-    } else if (file.size > siteConfig.maxBytes) {
-      item.error = `Files larger than ${formatSize(siteConfig.maxBytes)} can't be converted on this website. Download the app to convert bigger files.`;
-    } else {
-      backgroundJobs.push({ item, type: "thumbnail" });
-      requestOutput(item);
+    if (!ACCEPTED.has(extension)) {
+      rejected.add("Choose HWP, Word, PDF, PowerPoint, Excel, image, web page, Markdown, or text files.");
+      continue;
     }
-    render(item);
+    if (file.size > siteConfig.maxBytes) {
+      rejected.add(`Each file must be ${formatSize(siteConfig.maxBytes)} or smaller on this website. Download the app to convert bigger files.`);
+      continue;
+    }
+    const item = { file, extension, baseUrl, outputs: {}, pending: new Set(), converting: null, error: null };
+    item.element = buildRow(item);
+    items.push(item);
+    fileList.append(item.element);
+    requestOutput(item);
   }
+  showNotice([...rejected].join(" "));
   updateChrome();
   pump();
 }
 
-function buildElement(item) {
-  const element = document.createElement("li");
-  element.className = "item";
-  element.innerHTML = `
-    <div class="paper">
-      <div class="lines" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-      <img class="thumbnail" alt="">
-      <button class="open" type="button"></button>
-      <span class="work"></span>
-      <span class="seals"></span>
-      <button class="remove" type="button">${REMOVE_ICON}</button>
-    </div>
-    <p class="name"></p>
-    <p class="state"></p>`;
-  const name = element.querySelector(".name");
+function buildRow(item) {
+  const row = document.createElement("li");
+  row.className = "file-row";
+  row.innerHTML = `
+    <button class="icon-button filled" type="button" data-role="preview" title="Preview file">${icon("eye")}</button>
+    <div class="file-text"><p class="file-name"></p><p class="file-state"></p></div>
+    <span class="work"></span>
+    <div class="downloads"></div>
+    <button class="icon-button" type="button" data-role="remove">${icon("close", 16)}</button>`;
+  const name = row.querySelector(".file-name");
   name.textContent = item.file.name;
   name.title = item.file.name;
-  const open = element.querySelector(".open");
-  open.setAttribute("aria-label", `Preview ${item.file.name}`);
-  open.addEventListener("click", () => openPreview(item));
-  const remove = element.querySelector(".remove");
-  remove.setAttribute("aria-label", `Remove ${item.file.name}`);
-  remove.addEventListener("click", () => removeItem(item));
-  return element;
+  const previewButton = row.querySelector('[data-role="preview"]');
+  previewButton.setAttribute("aria-label", `Preview ${item.file.name}`);
+  previewButton.addEventListener("click", () => openPreview(item));
+  const removeButton = row.querySelector('[data-role="remove"]');
+  removeButton.setAttribute("aria-label", `Remove ${item.file.name}`);
+  removeButton.addEventListener("click", () => removeItem(item));
+  return row;
 }
 
 function requestOutput(item) {
-  if (item.error || !item.supported) return;
+  if (item.error) return;
   if (!isSameFormat(item, currentFormat) && !item.outputs[currentFormat] && !item.pending.has(currentFormat)) {
     item.pending.add(currentFormat);
-    jobs.push({ item, type: "convert", format: currentFormat });
+    jobs.push({ item, format: currentFormat });
   }
   render(item);
   updateChrome();
@@ -659,12 +507,11 @@ function requestOutput(item) {
 }
 
 function pump() {
-  while (activeJobs < MAX_PARALLEL && (jobs.length || backgroundJobs.length)) {
-    const job = jobs.shift() || backgroundJobs.shift();
+  while (activeJobs < MAX_PARALLEL && jobs.length) {
+    const job = jobs.shift();
     if (!items.includes(job.item)) continue;
     activeJobs++;
-    const run = job.type === "convert" ? runConversion(job) : runThumbnail(job);
-    run.finally(() => {
+    runConversion(job).finally(() => {
       activeJobs--;
       pump();
     });
@@ -680,30 +527,89 @@ async function request(url, body) {
   return response;
 }
 
-function queryFor(item, extra = {}) {
-  const params = new URLSearchParams({ name: item.file.name, ...extra });
-  if (item.baseUrl) params.set("base", item.baseUrl);
-  return params;
-}
-
 async function runConversion({ item, format }) {
   item.converting = format;
   render(item);
   try {
-    const response = await request(`/api/convert?${queryFor(item, { format })}`, item.file);
+    const params = new URLSearchParams({ name: item.file.name, format });
+    if (item.baseUrl) params.set("base", item.baseUrl);
+    const response = await request(`/api/convert?${params}`, item.file);
     const blob = await response.blob();
     const extension = response.headers.get("X-File-Extension") || format;
     item.outputs[format] = { blob, url: URL.createObjectURL(blob), extension };
-    item.fresh = format;
     announce(`${stemOf(item.file.name)} is ready as ${FORMAT_NAMES[format]}.`);
   } catch (error) {
-    item.error = error instanceof TypeError ? (siteConfig.hosted ? STOPPED_MESSAGE_HOSTED : "The converter has stopped. Start it again with hwpconv-app.") : error.message;
+    item.error = error instanceof TypeError ? stoppedMessage() : error.message;
   } finally {
     item.pending.delete(format);
     item.converting = null;
     render(item);
     updateChrome();
     if (preview.item === item) renderTabs();
+  }
+}
+
+function render(item) {
+  const row = item.element;
+  const state = row.querySelector(".file-state");
+  const downloads = row.querySelector(".downloads");
+  const stem = stemOf(item.file.name);
+  const ready = FORMAT_ORDER.filter((format) => item.outputs[format]);
+  row.classList.toggle("is-error", Boolean(item.error));
+  row.querySelector(".work").innerHTML = item.pending.size && !item.error ? SPINNER : "";
+  downloads.replaceChildren(...ready.map((format) => {
+    const output = item.outputs[format];
+    const link = document.createElement("a");
+    link.className = "chip";
+    link.href = output.url;
+    link.download = `${stem}.${output.extension}`;
+    link.title = `Download ${stem}.${output.extension}`;
+    link.setAttribute("aria-label", `Download ${FORMAT_NAMES[format]} version of ${item.file.name}`);
+    link.innerHTML = `${icon("download", 14)} ${FORMAT_NAMES[format]}`;
+    return link;
+  }));
+  if (item.error) {
+    state.textContent = item.error;
+  } else if (item.converting) {
+    state.textContent = `Converting to ${FORMAT_NAMES[item.converting]}…`;
+  } else if (item.pending.size) {
+    state.textContent = "Waiting…";
+  } else if (isSameFormat(item, currentFormat) && !ready.length) {
+    state.textContent = `Already ${FORMAT_NAMES[currentFormat]}. Choose another format.`;
+  } else if (ready.length) {
+    state.textContent = `Ready · ${formatSize(item.outputs[ready[ready.length - 1]].blob.size)}`;
+  } else {
+    state.textContent = formatSize(item.file.size);
+  }
+}
+
+function removeItem(item) {
+  Object.values(item.outputs).forEach((output) => URL.revokeObjectURL(output.url));
+  const index = items.indexOf(item);
+  items.splice(index, 1);
+  item.element.remove();
+  const next = items[index] || items[index - 1];
+  (next ? next.element.querySelector('[data-role="preview"]') : document.querySelector("[data-choose]")).focus({ preventScroll: true });
+  updateChrome();
+}
+
+function updateChrome() {
+  const hasFiles = items.length > 0;
+  dropZone.dataset.empty = String(!hasFiles);
+  dropEmpty.hidden = hasFiles;
+  dropCompact.hidden = !hasFiles;
+  listFooter.hidden = !hasFiles;
+  const busy = items.some((item) => item.pending.size);
+  const readyCount = items.filter((item) => Object.keys(item.outputs).length).length;
+  const downloadCount = fileList.querySelectorAll("a.chip").length;
+  saveAll.hidden = downloadCount < 2 || busy;
+  statusLine.textContent = busy ? `Converting to ${FORMAT_NAMES[currentFormat]}…` : `${readyCount} of ${items.length} ${items.length === 1 ? "file" : "files"} ready`;
+}
+
+async function saveEverything() {
+  for (const link of fileList.querySelectorAll("a.chip")) {
+    link.click();
+    await new Promise((resolve) => setTimeout(resolve, 250));
   }
 }
 
@@ -719,92 +625,6 @@ async function fetchPages(item, version, first, count, width) {
   if (base) params.set("base", base);
   const response = await request(`/api/pages?${params}`, body);
   return response.json();
-}
-
-async function runThumbnail({ item }) {
-  try {
-    const { pages, images } = await fetchPages(item, "original", 0, 1, THUMBNAIL_WIDTH * 2);
-    item.pageCounts.original = pages;
-    const image = item.element.querySelector(".thumbnail");
-    image.onload = () => {
-      image.classList.toggle("is-landscape", image.naturalWidth > image.naturalHeight);
-      item.element.classList.add("has-thumbnail");
-    };
-    image.src = images[0];
-  } catch (error) {
-    if (!Object.keys(item.outputs).length && !item.pending.size) item.error = item.error || error.message;
-    render(item);
-  }
-}
-
-function render(item) {
-  const element = item.element;
-  const state = element.querySelector(".state");
-  const seals = element.querySelector(".seals");
-  const stem = stemOf(item.file.name);
-  element.classList.toggle("is-error", Boolean(item.error));
-  element.classList.toggle("is-working", Boolean(item.converting));
-  element.classList.toggle("is-waiting", !item.converting && item.pending.size > 0);
-  element.querySelector(".work").innerHTML = item.pending.size && !item.error ? SPINNER : "";
-
-  seals.replaceChildren();
-  const ready = FORMAT_ORDER.filter((format) => item.outputs[format]);
-  ready.forEach((format, index) => {
-    const output = item.outputs[format];
-    const placement = sealPlacement(index, ready.length);
-    const seal = document.createElement("a");
-    seal.className = "seal";
-    seal.href = output.url;
-    seal.download = `${stem}.${output.extension}`;
-    seal.title = `Save ${stem}.${output.extension}`;
-    seal.setAttribute("aria-label", `Save ${FORMAT_NAMES[format]} version of ${item.file.name}`);
-    seal.style.cssText = `right:${placement.right}%;bottom:${placement.bottom}%;width:${placement.width}%;--angle:${angleFor(item.file.name + format)}deg`;
-    seal.innerHTML = sealSvg(SEAL_LABELS[format]);
-    if (item.fresh === format) seal.classList.add("is-new");
-    seals.append(seal);
-  });
-  if (item.fresh && !item.pending.size) {
-    element.classList.remove("just-stamped");
-    void element.offsetWidth;
-    element.classList.add("just-stamped");
-  }
-  item.fresh = null;
-
-  if (item.error) {
-    state.textContent = item.error;
-  } else if (item.converting) {
-    state.textContent = `Converting to ${FORMAT_NAMES[item.converting]}…`;
-  } else if (item.pending.size) {
-    state.textContent = "Waiting…";
-  } else if (isSameFormat(item, currentFormat) && !ready.length) {
-    state.textContent = `Already ${FORMAT_NAMES[currentFormat]}. Choose another format.`;
-  } else if (ready.length) {
-    state.textContent = `${listFormat.format(ready.map((format) => FORMAT_NAMES[format]))} ready`;
-  } else {
-    state.textContent = formatSize(item.file.size);
-  }
-}
-
-function removeItem(item) {
-  Object.values(item.outputs).forEach((output) => URL.revokeObjectURL(output.url));
-  const index = items.indexOf(item);
-  items.splice(index, 1);
-  item.element.remove();
-  const next = items[index] || items[index - 1];
-  (next ? next.element.querySelector(".open") : document.getElementById("add-paper")).focus({ preventScroll: true });
-  updateChrome();
-}
-
-function updateChrome() {
-  const links = papers.querySelectorAll("a.seal");
-  saveAll.hidden = links.length < 2 || items.some((item) => item.pending.size);
-}
-
-async function saveEverything() {
-  for (const link of papers.querySelectorAll("a.seal")) {
-    link.click();
-    await new Promise((resolve) => setTimeout(resolve, 250));
-  }
 }
 
 function openPreview(item) {
@@ -847,9 +667,9 @@ async function showVersion(version) {
   if (output) {
     qlSave.href = output.url;
     qlSave.download = `${stemOf(item.file.name)}.${output.extension}`;
-    qlSave.textContent = `Save ${FORMAT_NAMES[version]}`;
+    qlSave.innerHTML = `${icon("download", 16)} Download ${FORMAT_NAMES[version]}`;
   }
-  qlMeta.textContent = version === "original" ? formatSize(item.file.size) : `${FORMAT_NAMES[version]}, ${formatSize(output.blob.size)}`;
+  qlMeta.textContent = version === "original" ? formatSize(item.file.size) : `${FORMAT_NAMES[version]} · ${formatSize(output.blob.size)}`;
   qlPages.innerHTML = SPINNER;
   qlPages.scrollTop = 0;
   try {
@@ -857,8 +677,7 @@ async function showVersion(version) {
     const firstBatch = await fetchPages(item, version, 0, PAGE_BATCH, width);
     if (token !== preview.token) return;
     const pages = firstBatch.pages;
-    item.pageCounts[version] = pages;
-    qlMeta.textContent += pages === 1 ? ", 1 page" : `, ${pages} pages`;
+    qlMeta.textContent += pages === 1 ? " · 1 page" : ` · ${pages} pages`;
     const figures = Array.from({ length: pages }, (_, index) => {
       const figure = document.createElement("figure");
       figure.className = "ql-page";
@@ -867,7 +686,7 @@ async function showVersion(version) {
       image.alt = `Page ${index + 1}`;
       image.style.aspectRatio = "1 / 1.414";
       const caption = document.createElement("figcaption");
-      caption.textContent = `${index + 1} of ${pages}`;
+      caption.textContent = `${index + 1} / ${pages}`;
       figure.append(image, caption);
       return figure;
     });
@@ -885,8 +704,7 @@ async function showVersion(version) {
     pageObserver = new IntersectionObserver((entries) => {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
-        const index = Number(entry.target.dataset.index);
-        const batchStart = Math.floor(index / PAGE_BATCH) * PAGE_BATCH;
+        const batchStart = Math.floor(Number(entry.target.dataset.index) / PAGE_BATCH) * PAGE_BATCH;
         if (requested.has(batchStart) || entry.target.dataset.loaded) continue;
         requested.add(batchStart);
         fetchPages(item, version, batchStart, PAGE_BATCH, width)
@@ -897,11 +715,10 @@ async function showVersion(version) {
     figures.forEach((figure) => pageObserver.observe(figure));
   } catch (error) {
     if (token !== preview.token) return;
-    qlPages.innerHTML = "";
     const message = document.createElement("p");
     message.className = "ql-message is-error";
-    message.textContent = error instanceof TypeError ? (siteConfig.hosted ? STOPPED_MESSAGE_HOSTED : "The converter has stopped. Start it again with hwpconv-app.") : error.message;
-    qlPages.append(message);
+    message.textContent = error instanceof TypeError ? stoppedMessage() : error.message;
+    qlPages.replaceChildren(message);
   }
 }
 
@@ -918,13 +735,23 @@ qlTabs.addEventListener("keydown", (event) => {
   showVersion(next.dataset.version);
   next.focus();
 });
-document.getElementById("ql-close").addEventListener("click", () => quicklook.close());
-quicklook.addEventListener("click", (event) => { if (event.target === quicklook) quicklook.close(); });
 quicklook.addEventListener("close", () => {
   pageObserver?.disconnect();
   const item = preview.item;
   preview = { item: null, version: "original", token: preview.token + 1 };
-  if (item && items.includes(item)) item.element.querySelector(".open").focus({ preventScroll: true });
+  if (item && items.includes(item)) item.element.querySelector('[data-role="preview"]').focus({ preventScroll: true });
+});
+
+const INFO_TITLES = { formats: "Supported formats", help: "How it works", privacy: "Privacy" };
+function showInfo(view) {
+  document.getElementById("info-title").textContent = INFO_TITLES[view];
+  for (const name of Object.keys(INFO_TITLES)) document.getElementById(`info-${name}`).hidden = name !== view;
+  infoDialog.showModal();
+}
+document.querySelectorAll("[data-info]").forEach((button) => button.addEventListener("click", () => showInfo(button.dataset.info)));
+document.querySelectorAll("dialog").forEach((dialog) => {
+  dialog.addEventListener("click", (event) => { if (event.target === dialog) dialog.close(); });
+  dialog.querySelectorAll("[data-close]").forEach((button) => button.addEventListener("click", () => dialog.close()));
 });
 
 function openWebDialog() {
@@ -933,8 +760,6 @@ function openWebDialog() {
   webDialog.showModal();
   webUrl.focus();
 }
-document.getElementById("add-web-button").addEventListener("click", openWebDialog);
-document.getElementById("web-cancel").addEventListener("click", () => webDialog.close());
 document.getElementById("web-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const addButton = document.getElementById("web-add");
@@ -952,20 +777,29 @@ document.getElementById("web-form").addEventListener("submit", async (event) => 
     webDialog.close();
     addFiles([file], baseUrl);
   } catch (error) {
-    webError.textContent = error instanceof TypeError ? (siteConfig.hosted ? STOPPED_MESSAGE_HOSTED : "The converter has stopped. Start it again with hwpconv-app.") : error.message;
+    webError.textContent = error instanceof TypeError ? stoppedMessage() : error.message;
   } finally {
     addButton.disabled = false;
   }
 });
 
 function chooseFiles() { fileInput.click(); }
-
-picker.addEventListener("change", () => {
-  currentFormat = picker.value;
+function setFormat(format) {
+  currentFormat = format;
+  picker.value = format;
+  document.querySelectorAll(".shortcut").forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.target === format)));
   items.forEach(requestOutput);
-});
-document.getElementById("add-button").addEventListener("click", chooseFiles);
-document.getElementById("add-paper").addEventListener("click", chooseFiles);
+  updateChrome();
+}
+
+picker.addEventListener("change", () => setFormat(picker.value));
+document.querySelectorAll(".shortcut").forEach((button) => button.addEventListener("click", () => {
+  setFormat(button.dataset.target);
+  document.getElementById("converter").scrollIntoView({ block: "nearest" });
+  if (!items.length) chooseFiles();
+}));
+document.querySelectorAll("[data-choose]").forEach((button) => button.addEventListener("click", chooseFiles));
+document.querySelectorAll("[data-add-web]").forEach((button) => button.addEventListener("click", openWebDialog));
 saveAll.addEventListener("click", saveEverything);
 fileInput.addEventListener("change", () => {
   addFiles(fileInput.files);
@@ -979,36 +813,42 @@ document.addEventListener("keydown", (event) => {
 });
 
 let dragDepth = 0;
+function setDragging(dragging) {
+  dropZone.dataset.dragging = String(dragging);
+  document.getElementById("drop-title").textContent = dragging ? "Drop to add your files" : "Drop your files here";
+  document.getElementById("add-more-text").textContent = dragging ? "Drop to add files" : "Add more files";
+}
 window.addEventListener("dragenter", (event) => {
   event.preventDefault();
   dragDepth++;
-  desk.classList.add("is-dragging");
+  setDragging(true);
 });
 window.addEventListener("dragleave", () => {
   dragDepth = Math.max(0, dragDepth - 1);
-  if (!dragDepth) desk.classList.remove("is-dragging");
+  if (!dragDepth) setDragging(false);
 });
 window.addEventListener("dragover", (event) => event.preventDefault());
 window.addEventListener("drop", (event) => {
   event.preventDefault();
   dragDepth = 0;
-  desk.classList.remove("is-dragging");
+  setDragging(false);
   if (event.dataTransfer?.files?.length) addFiles(event.dataTransfer.files);
 });
 
-currentFormat = picker.value;
-updateChrome();
-const STOPPED_MESSAGE_HOSTED = "The converter couldn't be reached. Check your internet connection and try again.";
+const LOCAL_PRIVACY = "fileconv runs on this computer. Your files aren't uploaded anywhere, and the file list is cleared when you reload or close the page.";
+const HOSTED_PRIVACY = "Files are sent to the server only to be converted, and are deleted as soon as the result is sent back. Nothing is stored, and the file list is cleared when you reload or close the page.";
+document.getElementById("info-privacy").textContent = LOCAL_PRIVACY;
+setFormat(currentFormat);
 fetch("/api/config").then((response) => response.json()).then((config) => {
   siteConfig = config;
+  document.getElementById("size-limit").textContent = `Up to ${formatSize(config.maxBytes)} per file`;
   if (!config.hosted) return;
-  const note = document.getElementById("footer-note");
-  note.textContent = `Files are sent to the server only to be converted and are not kept. Up to ${formatSize(config.maxBytes)} per file. HWP files are saved as .hwpx, which Hancom Office opens directly. `;
-  const link = document.createElement("a");
-  link.href = config.sourceUrl;
-  link.textContent = "Source code (AGPL-3.0)";
-  link.style.color = "var(--tint)";
-  note.append(link);
+  document.getElementById("device-text").textContent = "Not stored";
+  document.getElementById("footer-text").textContent = "Files are deleted right after converting.";
+  document.getElementById("info-privacy").textContent = HOSTED_PRIVACY;
+  const source = document.getElementById("source-link");
+  source.href = config.sourceUrl;
+  source.hidden = false;
 }).catch(() => {});
 </script>
 </body>

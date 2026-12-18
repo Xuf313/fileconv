@@ -28,7 +28,7 @@ def post(url, body):
 
 def test_serves_page(server_address):
     page = urllib.request.urlopen(server_address + "/").read().decode()
-    assert "<title>HWP Converter</title>" in page
+    assert "<title>fileconv</title>" in page
 
 
 @pytest.mark.parametrize("output_format, signature", [("pdf", b"%PDF"), ("docx", b"PK")])
